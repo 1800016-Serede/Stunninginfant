@@ -168,11 +168,26 @@ export default function ProjectCarousel() {
     if (!el) return;
 
     const vw = window.innerWidth;
-    const cardW = Math.min(392, Math.max(248, vw * (vw < 640 ? 0.78 : 0.46)));
-    const radius = Math.round((cardW / 2 / Math.tan(Math.PI / COUNT)) * (vw < 640 ? 1.44 : 1.54));
+    const mobile = vw < 640;
+    const perspective = mobile ? 1500 : 1250;
+    const ringFactor = mobile ? 1.34 : 1.54;
+    const perWidth = ringFactor / (2 * Math.tan(Math.PI / COUNT));
+    const activeScale = 1.12;
+
+    // The front card is magnified by the perspective, so it is the projected
+    // width, not the layout width, that has to fit the viewport. Solve for the
+    // card width whose magnified size lands inside the gutter, rather than
+    // shrinking the ring and then hiding whatever overflows.
+    const gutter = mobile ? 0.84 : 0.62;
+    const target = Math.min(vw * gutter, mobile ? 358 : 470);
+    const cardW = Math.round(
+      (target * perspective) / (activeScale * perspective + perWidth * target),
+    );
+    const radius = Math.round(cardW * perWidth);
 
     el.style.setProperty("--card-w", `${cardW}px`);
     el.style.setProperty("--carousel-radius", `${radius}px`);
+    el.style.setProperty("--stage-perspective", `${perspective}px`);
 
     // Filters on five large cards are cheap on a desktop and not on a phone.
     const next = vw >= 768;

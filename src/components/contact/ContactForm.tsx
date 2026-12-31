@@ -1,0 +1,175 @@
+"use client";
+
+import { useActionState } from "react";
+import { submitEnquiry, type EnquiryState } from "@/app/contact/actions";
+import { contactLinks } from "@/content/site";
+
+const services = [
+  "Website design and development",
+  "Software or platform build",
+  "Digital strategy",
+  "Brand and digital presence",
+  "Something else",
+];
+
+const initialEnquiryState: EnquiryState = { status: "idle", message: "", errors: {} };
+
+const field =
+  "mt-2 w-full rounded-xl border border-hairline bg-surface px-4 py-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-dim/60 focus:border-violet/60";
+
+export default function ContactForm() {
+  const [state, formAction, pending] = useActionState(submitEnquiry, initialEnquiryState);
+  const error = (key: string) => state.errors[key];
+
+  return (
+    <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-20">
+      <form action={formAction} noValidate className="max-w-[640px]">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">Name</span>
+            <input
+              name="name"
+              type="text"
+              autoComplete="name"
+              required
+              aria-invalid={Boolean(error("name"))}
+              aria-describedby={error("name") ? "error-name" : undefined}
+              className={field}
+            />
+            {error("name") && (
+              <span id="error-name" className="mt-2 block text-[11px] text-violet">
+                {error("name")}
+              </span>
+            )}
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">Email</span>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              aria-invalid={Boolean(error("email"))}
+              aria-describedby={error("email") ? "error-email" : undefined}
+              className={field}
+            />
+            {error("email") && (
+              <span id="error-email" className="mt-2 block text-[11px] text-violet">
+                {error("email")}
+              </span>
+            )}
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">
+              Organisation <span className="normal-case tracking-normal">(optional)</span>
+            </span>
+            <input name="organisation" type="text" autoComplete="organization" className={field} />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">Service required</span>
+            <select
+              name="service"
+              required
+              defaultValue=""
+              aria-invalid={Boolean(error("service"))}
+              aria-describedby={error("service") ? "error-service" : undefined}
+              className={field}
+            >
+              <option value="" disabled>
+                Choose one
+              </option>
+              {services.map((service) => (
+                <option key={service} value={service}>
+                  {service}
+                </option>
+              ))}
+            </select>
+            {error("service") && (
+              <span id="error-service" className="mt-2 block text-[11px] text-violet">
+                {error("service")}
+              </span>
+            )}
+          </label>
+        </div>
+
+        <label className="mt-6 block">
+          <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">Project details</span>
+          <textarea
+            name="details"
+            rows={5}
+            required
+            aria-invalid={Boolean(error("details"))}
+            aria-describedby={error("details") ? "error-details" : undefined}
+            placeholder="What are you building, who is it for, and when would you like it live?"
+            className={`${field} resize-y`}
+          />
+          {error("details") && (
+            <span id="error-details" className="mt-2 block text-[11px] text-violet">
+              {error("details")}
+            </span>
+          )}
+        </label>
+
+        {/* Honeypot: hidden from people, filled by bots. */}
+        <div aria-hidden className="absolute h-0 w-0 overflow-hidden">
+          <label>
+            Company website
+            <input name="company_url" type="text" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={pending} className="btn btn-primary disabled:opacity-60">
+            {pending ? "Sending" : "Send enquiry"}
+          </button>
+          <p
+            role="status"
+            aria-live="polite"
+            className={`text-[12.5px] ${
+              state.status === "error" ? "text-violet" : "text-ink-dim"
+            }`}
+          >
+            {state.message}
+          </p>
+        </div>
+      </form>
+
+      <aside className="space-y-6 border-t border-hairline pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+        <p className="text-[13.5px] leading-relaxed text-ink-dim">
+          Prefer a direct line? Use whichever suits you. Every enquiry is read personally.
+        </p>
+        {contactLinks.email && (
+          <a
+            href={`mailto:${contactLinks.email}`}
+            className="block text-[13px] text-ink transition-colors hover:text-violet"
+          >
+            {contactLinks.email}
+          </a>
+        )}
+        {contactLinks.whatsapp && (
+          <a
+            href={`https://wa.me/${contactLinks.whatsapp}`}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="block text-[13px] text-ink transition-colors hover:text-violet"
+          >
+            WhatsApp
+          </a>
+        )}
+        {contactLinks.linkedin && (
+          <a
+            href={contactLinks.linkedin}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="block text-[13px] text-ink transition-colors hover:text-violet"
+          >
+            LinkedIn
+          </a>
+        )}
+      </aside>
+    </div>
+  );
+}

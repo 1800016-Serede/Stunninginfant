@@ -313,7 +313,7 @@
   .carousel-stage {
     position: relative;
     height: clamp(430px, 46vw, 540px);
-    perspective: 1250px;
+    perspective: var(--stage-perspective, 1250px);
     perspective-origin: 50% 44%;
     touch-action: pan-y;
     cursor: grab;
@@ -335,9 +335,19 @@
 
   @media (max-width: 639px) {
     .carousel-stage {
-      height: 470px;
-      perspective: 1000px;
+      height: clamp(380px, 106vw, 460px);
       perspective-origin: 50% 46%;
+    }
+    .carousel-copy {
+      gap: 6px;
+      padding: 15px 17px 17px;
+    }
+    .carousel-title {
+      font-size: 1.02rem;
+    }
+    .carousel-focus {
+      -webkit-line-clamp: 3;
+      font-size: 12px;
     }
   }
 

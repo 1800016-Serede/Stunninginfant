@@ -71,34 +71,38 @@ export const services: ServiceGroup[] = [
 
 export const projects: Project[] = [
   {
-    name: "SeredeIT",
-    focus: "Digital solutions, software development and business systems",
-    filters: ["Software and Web", "Digital Transformation"],
-    status: "to confirm",
-  },
-  {
     name: "Edulink360",
-    focus: "School management SaaS with administration, billing and payments",
+    focus:
+      "School management SaaS: administration, term billing, fee management, payment tracking and receipts",
     filters: ["Software and Web", "Digital Transformation"],
-    status: "to confirm",
+    status: "live",
   },
   {
     name: "Mackeldi Corporation",
-    focus: "Digital innovation, business development and entrepreneurial solutions",
+    focus:
+      "Digital innovation and business venture building technology-enabled opportunity for smallholder agricultural communities",
     filters: ["Business and Entrepreneurship", "Marketing and Branding"],
-    status: "to confirm",
+    status: "live",
+  },
+  {
+    name: "Hospitality Loop",
+    focus: "Website design and development for a hospitality-focused business",
+    filters: ["Software and Web", "Marketing and Branding"],
+    status: "live",
   },
   {
     name: "Serenity Beacon Trust",
-    focus: "Community development, social impact and digital presence",
+    focus:
+      "Community organisation: gender-based violence prevention, child education and mentorship, climate action, community health",
     filters: ["Social Impact", "Marketing and Branding"],
-    status: "to confirm",
+    status: "live",
   },
   {
     name: "Tana River Excellence Awards",
-    focus: "Event branding, digital voting, ticketing and event technology",
-    filters: ["Software and Web", "Marketing and Branding", "Social Impact"],
-    status: "to confirm",
+    focus:
+      "Event and recognition initiative with online voting, nominee presentation, ticketing and event branding",
+    filters: ["Software and Web", "Social Impact"],
+    status: "live",
   },
 ];
 
@@ -162,7 +166,7 @@ export const sections: SectionShell[] = [
     id: "work",
     label: "Selected work",
     title: "Five projects, told properly.",
-    lede: "SeredeIT, Edulink360, Mackeldi Corporation, Serenity Beacon Trust and the Tana River Excellence Awards. Each case study covers the challenge, my role, the solution, the technologies and the current status.",
+    lede: "Edulink360, Mackeldi Corporation, Hospitality Loop, Serenity Beacon Trust and the Tana River Excellence Awards. Each case study covers the introduction, the challenge, the approach and the solution delivered.",
     pending: "Screenshots, roles, technologies and links per project",
   },
   {
@@ -194,3 +198,15 @@ export const sections: SectionShell[] = [
     pending: "Phase 4 builds the form, Phase 5 wires delivery and spam protection",
   },
 ];
+
+/**
+ * Contact destinations, kept configurable from the environment so no component
+ * has to change: NEXT_PUBLIC_CONTACT_EMAIL, NEXT_PUBLIC_WHATSAPP_NUMBER
+ * (digits only, international), NEXT_PUBLIC_LINKEDIN_URL. Anything unset is
+ * simply not rendered.
+ */
+export const contactLinks = {
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? null,
+  linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL ?? null,
+} as const;

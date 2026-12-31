@@ -1,22 +1,16 @@
-import { projects as base } from "@/content/site";
-
 /**
- * The showcase order, card treatment and editorial record for each project.
+ * The five featured projects, in carousel order.
  *
- * Names, focus lines and filters come from site.ts so there is one source of
- * truth. Everything an editorial case study needs is declared here and left
- * empty until Macleans supplies it: no screenshot, quote or metric is ever
- * invented, and the case study renders an honest slot for each gap.
+ * Written copy only. Fields that are not yet established (year, role,
+ * contribution, stack beyond what is stated, results, imagery) stay null and
+ * are simply not rendered, so the public site never shows "to be supplied".
+ * Fill them here and the case study grows without any component change.
  */
-export type ProjectStatus = "live" | "in development" | "concept" | "to confirm";
-
-export type Orientation = "landscape" | "portrait" | "full";
 
 export type ProjectMedia = {
   src: string;
   alt: string;
-  /** landscape sits in a column, portrait pairs with text, full breaks the grid */
-  orientation: Orientation;
+  orientation: "landscape" | "portrait" | "full";
   caption?: string;
 };
 
@@ -25,11 +19,10 @@ export type ProjectResult = { label: string; value: string };
 export type ShowcaseProject = {
   slug: string;
   name: string;
-  /** short label for the card and the cover eyebrow */
   category: string;
   focus: string;
   filters: string[];
-  status: ProjectStatus;
+  status: "live" | "in development" | "concept" | "to confirm";
   monogram: string;
   accent: string;
   year: string | null;
@@ -38,100 +31,146 @@ export type ShowcaseProject = {
   gallery: ProjectMedia[];
   overview: string | null;
   challenge: string | null;
+  strategy: string | null;
   solution: string | null;
   contribution: string | null;
   technologies: string[];
   results: ProjectResult[];
   url: string | null;
+  urlLabel: string | null;
 };
 
-type Treatment = {
-  match: string;
-  slug: string;
-  monogram: string;
-  accent: string;
-};
-
-const treatments: Treatment[] = [
-  { match: "Edulink360", slug: "edulink360", monogram: "E", accent: "var(--color-violet)" },
-  { match: "Mackeldi", slug: "mackeldi", monogram: "MC", accent: "var(--color-cyan)" },
-  { match: "SeredeIT", slug: "seredeit", monogram: "S", accent: "var(--color-violet)" },
+export const showcase: ShowcaseProject[] = [
   {
-    match: "Serenity Beacon Trust",
-    slug: "serenity-beacon-trust",
-    monogram: "SB",
-    accent: "var(--color-cyan)",
-  },
-  {
-    match: "Tana River Excellence Awards",
-    slug: "tana-river-excellence-awards",
-    monogram: "TR",
+    slug: "edulink360",
+    name: "Edulink360",
+    category: "Software & Web Development",
+    focus:
+      "A school management platform that turns term billing, fee tracking and receipts into one clear system.",
+    filters: ["Software and Web", "Digital Transformation"],
+    status: "live",
+    monogram: "E",
     accent: "var(--color-violet)",
-  },
-];
-
-export const showcase: ShowcaseProject[] = treatments.map((treatment) => {
-  const found = base.find((project) => project.name.includes(treatment.match));
-
-  if (!found) {
-    throw new Error(
-      `No project named "${treatment.match}" in src/content/site.ts. Keep the two lists in step.`,
-    );
-  }
-
-  return {
-    slug: treatment.slug,
-    name: found.name,
-    category: found.filters[0] ?? "Project",
-    focus: found.focus,
-    filters: found.filters,
-    status: found.status,
-    monogram: treatment.monogram,
-    accent: treatment.accent,
-    // Supplied by Macleans. Empty means "not yet", never "invented".
     year: null,
     role: null,
     cover: null,
     gallery: [],
-    overview: null,
+    overview:
+      "Edulink360 is a school management SaaS platform built to digitise school administration. It brings term billing, fee management, payment tracking and receipting into a single place, so a school can see what has been invoiced, what has been paid and what is outstanding without reconciling paper records.",
     challenge: null,
+    strategy: null,
+    solution: null,
+    contribution: null,
+    technologies: ["Laravel"],
+    results: [],
+    url: null,
+    urlLabel: null,
+  },
+  {
+    slug: "mackeldi",
+    name: "Mackeldi Corporation",
+    category: "Business & Entrepreneurship",
+    focus:
+      "A digital innovation venture building technology-enabled opportunity for smallholder agricultural communities.",
+    filters: ["Business and Entrepreneurship", "Marketing and Branding"],
+    status: "live",
+    monogram: "MC",
+    accent: "var(--color-cyan)",
+    year: null,
+    role: null,
+    cover: null,
+    gallery: [],
+    overview:
+      "Mackeldi Corporation is a digital innovation and business venture focused on developing technology-enabled solutions, entrepreneurship and opportunities for smallholder agricultural communities.",
+    challenge: null,
+    strategy: null,
     solution: null,
     contribution: null,
     technologies: [],
     results: [],
     url: null,
-  };
-});
+    urlLabel: null,
+  },
+  {
+    slug: "hospitality-loop",
+    name: "Hospitality Loop",
+    category: "Website Design & Development",
+    focus:
+      "A hospitality-focused website design and development project, built to show a business at its best online.",
+    filters: ["Software and Web", "Marketing and Branding"],
+    status: "live",
+    monogram: "HL",
+    accent: "var(--color-violet)",
+    year: null,
+    role: null,
+    cover: null,
+    gallery: [],
+    overview:
+      "Hospitality Loop is a website design and development project delivered end to end, demonstrating professional digital experiences for hospitality-focused businesses: considered layout, clear structure and a presentation that carries the character of the venue.",
+    challenge: null,
+    strategy: null,
+    solution: null,
+    contribution: null,
+    technologies: [],
+    results: [],
+    url: null,
+    urlLabel: null,
+  },
+  {
+    slug: "serenity-beacon-trust",
+    name: "Serenity Beacon Trust",
+    category: "Social Impact",
+    focus:
+      "A community organisation's digital home, carrying work in prevention, education, climate and health.",
+    filters: ["Social Impact", "Marketing and Branding"],
+    status: "live",
+    monogram: "SB",
+    accent: "var(--color-cyan)",
+    year: null,
+    role: null,
+    cover: null,
+    gallery: [],
+    overview:
+      "Serenity Beacon Trust is a community-based organisation working in gender-based violence prevention, child education and mentorship, climate action, community health and the empowerment of vulnerable groups. The digital presence gives that work a clear, credible home online.",
+    challenge: null,
+    strategy: null,
+    solution: null,
+    contribution: null,
+    technologies: [],
+    results: [],
+    url: "https://serenitybeacontrust.org",
+    urlLabel: "serenitybeacontrust.org",
+  },
+  {
+    slug: "tana-river-excellence-awards",
+    name: "Tana River Excellence Awards",
+    category: "Digital Platforms & Events",
+    focus:
+      "An awards programme run on its own digital infrastructure: voting, nominees, ticketing and event identity.",
+    filters: ["Software and Web", "Social Impact"],
+    status: "live",
+    monogram: "TR",
+    accent: "var(--color-violet)",
+    year: null,
+    role: null,
+    cover: null,
+    gallery: [],
+    overview:
+      "The Tana River Excellence Awards is an event and recognition initiative supported by digital infrastructure for online voting, nominee presentation, ticketing, event branding and audience engagement, so the programme runs on its own platform rather than on scattered tools.",
+    challenge: null,
+    strategy: null,
+    solution: null,
+    contribution: null,
+    technologies: [],
+    results: [],
+    url: "https://coastawards.mackeldi.com",
+    urlLabel: "coastawards.mackeldi.com",
+  },
+];
 
-export function bySlug(slug: string): ShowcaseProject | undefined {
-  return showcase.find((project) => project.slug === slug);
-}
+export const bySlug = (slug: string) => showcase.find((project) => project.slug === slug);
 
-export function nextProject(slug: string): ShowcaseProject {
+export const nextProject = (slug: string) => {
   const index = showcase.findIndex((project) => project.slug === slug);
-  return showcase[(index + 1) % showcase.length];
-}
-
-/** Editorial sections in the order the case study lays them out. */
-export const editorialSections = [
-  { key: "overview", label: "Overview" },
-  { key: "challenge", label: "The challenge" },
-  { key: "solution", label: "The approach" },
-  { key: "contribution", label: "My contribution" },
-] as const;
-
-/** What is still missing for one project, in plain words, for the page footer. */
-export function pendingFor(project: ShowcaseProject): string[] {
-  const gaps: string[] = [];
-  if (!project.cover) gaps.push("cover image");
-  if (!project.overview) gaps.push("overview");
-  if (!project.challenge) gaps.push("challenge");
-  if (!project.solution) gaps.push("approach");
-  if (!project.contribution) gaps.push("contribution");
-  if (!project.technologies.length) gaps.push("technology stack");
-  if (!project.results.length) gaps.push("results");
-  if (!project.gallery.length) gaps.push("gallery images");
-  if (!project.url) gaps.push("live URL");
-  if (!project.year) gaps.push("year");
-  return gaps;
-}
+  return index === -1 ? showcase[0] : showcase[(index + 1) % showcase.length];
+};

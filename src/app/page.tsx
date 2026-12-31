@@ -2,6 +2,7 @@ import Link from "next/link";
 import { hero, sections, site } from "@/content/site";
 import JourneyLayer from "@/components/journey/JourneyLayer";
 import SiteNav from "@/components/nav/SiteNav";
+import ContactForm from "@/components/contact/ContactForm";
 import ProjectCarousel from "@/components/work/ProjectCarousel";
 
 function ScrollCue() {
@@ -52,6 +53,27 @@ function Section({
             Placeholder · {pending}
           </p>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactSection({ section }: { section: (typeof sections)[number] }) {
+  return (
+    <section id={section.id} className="section-shell relative z-10">
+      <div className="shell">
+        <div className="max-w-2xl">
+          <p className="eyebrow flex items-center gap-3">
+            <span aria-hidden className="h-px w-8 bg-hairline" />
+            {section.label}
+          </p>
+          <h2 className="mt-6 text-[clamp(1.85rem,4vw,3rem)] leading-[1.04] tracking-[-0.02em]">
+            {section.title}
+          </h2>
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-dim">{section.lede}</p>
+        </div>
+
+        <ContactForm />
       </div>
     </section>
   );
@@ -129,6 +151,8 @@ export default function Home() {
         {sections.map((section, index) =>
           section.id === "work" ? (
             <WorkSection key={section.id} section={section} index={index} />
+          ) : section.id === "contact" ? (
+            <ContactSection key={section.id} section={section} />
           ) : (
             <Section
               key={section.id}
