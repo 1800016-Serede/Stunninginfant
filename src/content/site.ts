@@ -122,3 +122,75 @@ export const sectionOrder = [
   "Credibility",
   "Contact",
 ];
+
+export type SectionShell = {
+  id: string;
+  label: string;
+  title: string;
+  lede: string;
+  pending: string;
+};
+
+/**
+ * Section shells for Phase 2. Copy here is the brief's own language, kept
+ * short on purpose: Phase 4 replaces `lede` with the real content and drops
+ * `pending` once the material exists.
+ */
+export const sections: SectionShell[] = [
+  {
+    id: "transformation",
+    label: "Transformation",
+    title: "The same business, before and after.",
+    lede: "Paper processes turned into a management system. A basic website turned into a refined digital experience. Manual operations turned into an automated workflow. Four comparisons, dragged by hand, built as coded interfaces rather than screenshots.",
+    pending: "Phase 3 builds the slider, Phase 4 supplies the four examples",
+  },
+  {
+    id: "about",
+    label: "About",
+    title: "A builder who understands the business behind the build.",
+    lede: "Software, digital products, business strategy, marketing, digital transformation, youth technology training, programme leadership and community development. One practice, not a list of jobs.",
+    pending: "Portrait, biography and CV from you",
+  },
+  {
+    id: "services",
+    label: "Services",
+    title: "Two divisions, one outcome.",
+    lede: "Technology and digital builds the thing. Business and strategy makes it worth building. Eleven services across the two, each opening into a line of detail and an enquiry link.",
+    pending: "Phase 4 writes the service detail copy",
+  },
+  {
+    id: "work",
+    label: "Selected work",
+    title: "Five projects, told properly.",
+    lede: "SeredeIT, Edulink360, Mackeldi Corporation, Serenity Beacon Trust and the Tana River Excellence Awards. Each case study covers the challenge, my role, the solution, the technologies and the current status.",
+    pending: "Screenshots, roles, technologies and links per project",
+  },
+  {
+    id: "experience",
+    label: "Experience",
+    title: "A timeline of building, training and programmes.",
+    lede: "Technology work, programme management, training, business development, entrepreneurship and community impact, in the order it happened.",
+    pending: "Milestone dates and detail",
+  },
+  {
+    id: "lab",
+    label: "Innovation Lab",
+    title: "Where the experiments live.",
+    lede: "AI, automation and emerging technology, each marked honestly as an idea, a prototype or live.",
+    pending: "Which experiments are public, and their status",
+  },
+  {
+    id: "credibility",
+    label: "Credibility",
+    title: "Only what can be verified.",
+    lede: "Organisations, collaborations, certifications and industry experience. Testimonials stay hidden until real quotes exist, which is the honest way to do it.",
+    pending: "Certifications, partnerships and verified testimonials",
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    title: "Have an idea? Let's make it happen.",
+    lede: "Whether you're building a business, developing a digital product, transforming an organisation or exploring a new opportunity, the first step is a conversation.",
+    pending: "Phase 4 builds the form, Phase 5 wires delivery and spam protection",
+  },
+];

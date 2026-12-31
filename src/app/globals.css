@@ -200,3 +200,37 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+@layer components {
+  /* Navigation: transparent over the hero, a floating bar once the page moves. */
+  .nav-bar {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.7rem 0.9rem 0.7rem 1rem;
+    transition:
+      background-color 0.45s var(--ease-out-quint),
+      border-color 0.45s var(--ease-out-quint),
+      box-shadow 0.45s var(--ease-out-quint),
+      padding 0.45s var(--ease-out-quint);
+  }
+
+  .nav-bar[data-scrolled="true"] {
+    background-color: color-mix(in srgb, var(--color-void) 74%, transparent);
+    border-color: var(--color-hairline);
+    box-shadow: 0 20px 60px -40px rgba(0, 0, 0, 0.95);
+    padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .nav-link[data-active="true"] {
+    color: var(--color-ink);
+  }
+
+  /* Sections sit under a fixed bar, so anchors need room above them. */
+  .section-shell {
+    scroll-margin-top: 110px;
+    border-top: 1px solid var(--color-hairline);
+    padding-block: clamp(4.5rem, 11vh, 8.5rem);
+  }
+}
