@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { hero, nav, site } from "@/content/site";
+import HeroSculpture from "@/components/hero/HeroSculpture";
 
 function SiteNav() {
   return (
@@ -52,54 +53,13 @@ function SiteNav() {
   );
 }
 
-function HeroSculpture() {
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[540px]">
-      <div
-        aria-hidden
-        className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_46%,rgba(124,92,255,0.30),transparent_64%)] blur-2xl"
-      />
-      <div aria-hidden className="sculpture">
-        <span
-          className="sculpture-layer"
-          style={{
-            inset: "24%",
-            transform: "translateZ(-70px) rotate(-9deg) scale(0.86)",
-            opacity: 0.3,
-          }}
-        />
-        <span
-          className="sculpture-layer"
-          style={{
-            inset: "16%",
-            transform: "translateZ(0px) rotate(7deg) scale(0.94)",
-            opacity: 0.42,
-          }}
-        />
-        <span
-          className="sculpture-layer"
-          style={{
-            inset: "9%",
-            transform: "translateZ(70px) rotate(-4deg)",
-            opacity: 0.55,
-          }}
-        />
-        <span className="sculpture-core" />
-      </div>
-      <p className="absolute -bottom-1 left-0 text-[10px] uppercase tracking-[0.26em] text-ink-dim">
-        Concept still · 3D in Phase 3
-      </p>
-    </div>
-  );
-}
-
 export default function Home() {
   return (
     <>
       <SiteNav />
       <main>
         <section className="ambient relative min-h-[100svh] overflow-hidden">
-          <div className="shell grid min-h-[100svh] items-center gap-14 pt-32 pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:pt-24 lg:pb-16">
+          <div className="shell grid min-h-[100svh] items-center gap-10 pt-28 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:pt-24 lg:pb-16">
             <div>
               <p className="eyebrow flex items-center gap-3">
                 <span aria-hidden className="h-px w-8 bg-hairline" />
@@ -128,7 +88,7 @@ export default function Home() {
                 </Link>
               </div>
 
-              <p className="mt-12 max-w-sm text-[12px] leading-relaxed text-ink-dim">
+              <p className="mt-12 hidden max-w-sm text-[12px] leading-relaxed text-ink-dim md:block">
                 {site.positioning}
               </p>
             </div>
