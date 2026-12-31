@@ -111,33 +111,49 @@ const tower = (count: number, rand: () => number) => {
 };
 
 const network = (count: number, rand: () => number) => {
-  const nodeCount = 20;
-  const nodes: [number, number, number][] = [];
-  for (let i = 0; i < nodeCount; i++) {
-    const phi = Math.acos(1 - (2 * (i + 0.5)) / nodeCount);
+  const p = new Float32Array(count * 3);
+  const clusters = 7;
+  const centres: [number, number, number][] = [];
+
+  // Seven communities on a shell, so they read as groups of people rather
+  // than one even cloud of dust.
+  for (let i = 0; i < clusters; i++) {
+    const phi = Math.acos(1 - (2 * (i + 0.5)) / clusters);
     const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    nodes.push([
-      Math.cos(theta) * Math.sin(phi) * 0.95,
-      Math.sin(theta) * Math.sin(phi) * 0.95,
-      Math.cos(phi) * 0.95,
+    centres.push([
+      Math.cos(theta) * Math.sin(phi) * 1.02,
+      Math.sin(theta) * Math.sin(phi) * 1.02,
+      Math.cos(phi) * 0.6,
     ]);
   }
-  const p = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    if (rand() < 0.6) {
-      const n = nodes[Math.floor(rand() * nodes.length)];
-      p[i * 3] = n[0] + gauss(rand) * 0.055;
-      p[i * 3 + 1] = n[1] + gauss(rand) * 0.055;
-      p[i * 3 + 2] = n[2] + gauss(rand) * 0.055;
-    } else {
-      const a = nodes[Math.floor(rand() * nodes.length)];
-      const b = nodes[Math.floor(rand() * nodes.length)];
-      const t = rand();
-      p[i * 3] = a[0] + (b[0] - a[0]) * t + gauss(rand) * 0.008;
-      p[i * 3 + 1] = a[1] + (b[1] - a[1]) * t + gauss(rand) * 0.008;
-      p[i * 3 + 2] = a[2] + (b[2] - a[2]) * t + gauss(rand) * 0.008;
+
+  // Only nearby communities are joined, so the web has structure instead of
+  // being a uniform mesh.
+  const links: [number, number][] = [];
+  for (let a = 0; a < clusters; a++) {
+    for (let b = a + 1; b < clusters; b++) {
+      const dx = centres[a][0] - centres[b][0];
+      const dy = centres[a][1] - centres[b][1];
+      const dz = centres[a][2] - centres[b][2];
+      if (Math.hypot(dx, dy, dz) < 1.55) links.push([a, b]);
     }
   }
+
+  for (let i = 0; i < count; i++) {
+    if (rand() < 0.6 || links.length === 0) {
+      const c = centres[Math.floor(rand() * clusters)];
+      p[i * 3] = c[0] + gauss(rand) * 0.075;
+      p[i * 3 + 1] = c[1] + gauss(rand) * 0.075;
+      p[i * 3 + 2] = c[2] + gauss(rand) * 0.075;
+    } else {
+      const [a, b] = links[Math.floor(rand() * links.length)];
+      const t = rand();
+      p[i * 3] = centres[a][0] + (centres[b][0] - centres[a][0]) * t + gauss(rand) * 0.012;
+      p[i * 3 + 1] = centres[a][1] + (centres[b][1] - centres[a][1]) * t + gauss(rand) * 0.012;
+      p[i * 3 + 2] = centres[a][2] + (centres[b][2] - centres[a][2]) * t + gauss(rand) * 0.012;
+    }
+  }
+
   return p;
 };
 
