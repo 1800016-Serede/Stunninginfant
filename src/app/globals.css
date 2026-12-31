@@ -280,55 +280,70 @@
 }
 
 /* ---------------------------------------------------------------
-   Work carousel. Cards are positioned on a cylinder and the cylinder
-   turns inside a perspective stage, so a side card is really turned
-   away from the camera rather than merely tilted. One JS number, the
-   ring's rotation, drives every card's scale, opacity and brightness.
+   Work carousel. Cards are positioned on a cylinder inside a
+   perspective stage; the ring turns and every card's turn, scale,
+   opacity, lift and depth follow from its offset from the front.
    --------------------------------------------------------------- */
+
+@layer base {
+  /* Anchor links land below the fixed bar rather than under it. */
+  html {
+    scroll-padding-top: 96px;
+  }
+}
+
 @layer components {
-  /* The ring's transformed cards reach past the stage on narrow screens.
-     Clipping here keeps them from widening the layout viewport, which on a
-     phone would otherwise stretch the page and re-measure the ring larger.
-     The vertical padding leaves room for the card shadows. */
+  .carousel {
+    position: relative;
+  }
+
+  /* Clips the ring at the viewport edges without flattening the 3D: the
+     perspective lives on the stage inside, not on this box. The padding gives
+     the card shadows room before they are cut. */
   .carousel-clip {
     overflow: hidden;
-    padding-block: 44px;
-    margin-block: -44px;
+    padding-block: 56px;
+    margin-block: -56px;
   }
 
   .carousel-stage {
-    --card-w: 300px;
-    --carousel-radius: 320px;
-    --accent: var(--color-violet);
     position: relative;
-    height: clamp(360px, 56vw, 470px);
-    perspective: 1500px;
-    perspective-origin: 50% 42%;
+    height: clamp(368px, 52vw, 500px);
+    perspective: 1400px;
+    perspective-origin: 50% 46%;
     touch-action: pan-y;
     cursor: grab;
     outline: none;
+    --card-w: 340px;
+    --carousel-radius: 320px;
+    --accent: var(--color-violet);
   }
 
-  .carousel-stage:active {
+  .carousel-stage[data-dragging="true"] {
     cursor: grabbing;
   }
 
   .carousel-stage:focus-visible {
     outline: 2px solid var(--color-cyan);
-    outline-offset: 14px;
-    border-radius: 28px;
+    outline-offset: 10px;
+    border-radius: 26px;
   }
 
+  /* Ambient light pooled under the front card, tinted by the project. */
   .carousel-floor {
     position: absolute;
-    inset: auto 0 -8% 0;
-    height: 48%;
+    left: 50%;
+    bottom: -6%;
+    width: min(780px, 94%);
+    height: 44%;
+    transform: translateX(-50%);
     background: radial-gradient(
-      58% 100% at 50% 100%,
-      color-mix(in srgb, var(--accent) 24%, transparent),
+      50% 62% at 50% 62%,
+      color-mix(in srgb, var(--accent) 30%, transparent),
       transparent 72%
     );
-    filter: blur(20px);
+    filter: blur(36px);
+    opacity: 0.85;
     pointer-events: none;
     transition: background 700ms var(--ease-out-quint);
   }
@@ -347,38 +362,45 @@
     width: var(--card-w);
     margin-left: calc(var(--card-w) / -2);
     transform-style: preserve-3d;
-    transform: translateY(-50%) rotateY(var(--slot-angle)) translateZ(var(--carousel-radius));
+    transform: translateY(-50%) rotateY(var(--slot-angle))
+      translateZ(var(--carousel-radius));
   }
 
   .carousel-face {
     transform-origin: 50% 50%;
-    will-change: transform, opacity, filter;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
   }
 
-  .carousel-stage[data-ready="false"] .carousel-face {
+  /* Nothing is painted until the ring has been measured, so the first frame is
+     never a pile of cards at the centre. */
+  .carousel-stage:not([data-ready="true"]) .carousel-face {
     opacity: 0;
   }
 
   .carousel-card {
     display: flex;
     flex-direction: column;
-    -webkit-user-drag: none;
-    user-select: none;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 22px;
     border: 1px solid var(--color-hairline);
     background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
     box-shadow:
-      0 34px 70px -34px rgba(0, 0, 0, 0.92),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    text-align: left;
+      0 40px 80px -40px rgba(0, 0, 0, 0.95),
+      0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    -webkit-user-drag: none;
+    user-select: none;
     transition:
       border-color 420ms var(--ease-out-quint),
       box-shadow 420ms var(--ease-out-quint);
   }
 
-  .carousel-card:hover {
+  .carousel-face[data-active="true"] .carousel-card {
     border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+    box-shadow:
+      0 52px 96px -42px rgba(0, 0, 0, 0.95),
+      0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
+      0 0 64px -20px color-mix(in srgb, var(--accent) 55%, transparent);
   }
 
   .carousel-art {
@@ -388,21 +410,21 @@
     overflow: hidden;
     background:
       radial-gradient(
-        130% 120% at 18% 0%,
+        120% 120% at 20% 0%,
         color-mix(in srgb, var(--accent) 32%, transparent),
         transparent 62%
       ),
-      #0d0d13;
+      #0c0c12;
   }
 
   .carousel-grid {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(242, 240, 234, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(242, 240, 234, 0.06) 1px, transparent 1px);
+      linear-gradient(rgba(242, 240, 234, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 240, 234, 0.055) 1px, transparent 1px);
     background-size: 34px 34px;
-    mask-image: radial-gradient(78% 78% at 50% 38%, #000 26%, transparent 76%);
+    mask-image: radial-gradient(75% 75% at 50% 40%, #000 28%, transparent 78%);
   }
 
   .carousel-mark {
@@ -411,20 +433,20 @@
     display: grid;
     place-items: center;
     font-family: var(--font-display);
-    font-size: clamp(2.6rem, 6vw, 3.6rem);
+    font-size: clamp(2.4rem, 6vw, 3.4rem);
     letter-spacing: -0.04em;
     color: color-mix(in srgb, var(--accent) 76%, white);
-    text-shadow: 0 0 46px color-mix(in srgb, var(--accent) 55%, transparent);
+    text-shadow: 0 0 44px color-mix(in srgb, var(--accent) 55%, transparent);
   }
 
   .carousel-pending {
     position: absolute;
     left: 14px;
     bottom: 12px;
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: rgba(242, 240, 234, 0.48);
+    color: rgba(242, 240, 234, 0.46);
   }
 
   .carousel-sheen {
@@ -433,7 +455,7 @@
     background: linear-gradient(
       115deg,
       transparent 42%,
-      rgba(255, 255, 255, 0.08) 50%,
+      rgba(255, 255, 255, 0.085) 50%,
       transparent 58%
     );
     mix-blend-mode: screen;
@@ -445,10 +467,11 @@
     flex-direction: column;
     gap: 6px;
     padding: 16px 18px 18px;
+    text-align: left;
   }
 
   .carousel-category {
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.24em;
     text-transform: uppercase;
     color: color-mix(in srgb, var(--accent) 68%, white);
@@ -482,10 +505,10 @@
   }
 
   .carousel-status {
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: rgba(242, 240, 234, 0.45);
+    color: rgba(242, 240, 234, 0.44);
   }
 
   .carousel-go {
@@ -504,51 +527,76 @@
     transform: none;
   }
 
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 26px;
+  }
+
+  .carousel-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .carousel-control {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 38px;
-    width: 38px;
+    height: 40px;
+    min-width: 40px;
+    padding-inline: 12px;
     border-radius: 999px;
     border: 1px solid var(--color-hairline);
-    background: transparent;
+    background: rgba(16, 16, 22, 0.6);
     color: var(--color-ink);
+    backdrop-filter: blur(8px);
     transition:
       border-color 300ms var(--ease-out-quint),
-      background-color 300ms var(--ease-out-quint);
+      background-color 300ms var(--ease-out-quint),
+      transform 300ms var(--ease-out-quint);
   }
 
   .carousel-control:hover {
-    border-color: rgba(242, 240, 234, 0.32);
-    background-color: rgba(242, 240, 234, 0.05);
+    border-color: rgba(242, 240, 234, 0.34);
+    background: rgba(242, 240, 234, 0.06);
+    transform: translateY(-1px);
   }
 
   .carousel-dot {
-    display: block;
     height: 6px;
     width: 6px;
     border-radius: 999px;
-    background: rgba(242, 240, 234, 0.24);
+    background: rgba(242, 240, 234, 0.22);
     transition:
       width 320ms var(--ease-out-quint),
       background-color 320ms var(--ease-out-quint);
   }
 
-  .carousel-dot[aria-current="true"] {
-    width: 22px;
+  .carousel-dot[aria-selected="true"] {
+    width: 26px;
     background: var(--color-violet);
   }
 
+  .carousel-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--color-ink-dim);
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .carousel-card,
+    .carousel-dot,
+    .carousel-control,
+    .carousel-go,
+    .carousel-floor {
+      transition-duration: 1ms;
+    }
     .carousel-stage {
       cursor: default;
-    }
-
-    .carousel-card,
-    .carousel-go,
-    .carousel-dot {
-      transition: none;
     }
   }
 }

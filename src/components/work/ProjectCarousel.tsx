@@ -6,373 +6,467 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { showcase } from "@/content/projects";
 
+/**
+ * Five projects on a cylinder inside a perspective stage.
+ *
+ * The ring holds one rotation value and everything else is derived from it:
+ * each card's offset from the front decides its turn, scale, opacity, lift and
+ * depth. Motion runs on a critically damped spring rather than a tween, so a
+ * throw carries its momentum and settles instead of stopping dead.
+ */
+
 const COUNT = showcase.length;
 const STEP = 360 / COUNT;
-const AUTOPLAY_MS = 5200;
-const IDLE_RESUME_MS = 7000;
-const DRAG_DEG_PER_PX = 0.22;
+const DEG_PER_PX = 0.26;
+const AUTOPLAY_MS = 6200;
+const IDLE_MS = 5200;
+const TAP_SLOP = 8;
+const CLICK_GRACE = 350;
 
-/** Fold any angle into -180..180 so distance from the front is always shortest. */
-const wrap180 = (deg: number) => (((deg + 180) % 360) + 360) % 360 - 180;
+/** Signed shortest angle, -180 to 180. */
+const wrap = (deg: number) => (((deg + 180) % 360) + 360) % 360 - 180;
 
-/**
- * A real 3D carousel: the cards sit on a cylinder and the cylinder turns.
- * Nothing here is a flat row with a decorative tilt — the ring is rotated on
- * the Y axis inside a perspective stage, so a side card is genuinely turned
- * away from the camera and the front card is genuinely square to it.
- *
- * One number drives everything: `angle` is the ring's rotation in degrees.
- * GSAP tweens that number, and every frame re-derives each card's scale,
- * opacity and brightness from how far it is from the front.
- */
+const indexAt = (angle: number) =>
+  ((Math.round(-angle / STEP) % COUNT) + COUNT) % COUNT;
+
 export default function ProjectCarousel() {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLUListElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLUListElement>(null);
 
   const angle = useRef(0);
-  const active = useRef(0);
-  const tween = useRef<ReturnType<typeof gsap.to> | null>(null);
-  const reduced = useRef(false);
-  const dragged = useRef(0);
+  const target = useRef(0);
+  const velocity = useRef(0);
+  const dragging = useRef(false);
+  const pointer = useRef({ x: 0, angle: 0, moved: 0, lastX: 0, lastT: 0 });
   const dragEndedAt = useRef(0);
-  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const interactedAt = useRef(0);
+  const active = useRef(0);
+  const reduce = useRef(false);
+  const onScreen = useRef(true);
+  const filtersOn = useRef(true);
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [holding, setHolding] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  /** Paint the ring and every card from the current angle. */
+  /** Write the ring and every card's derived style. Transforms only. */
   const paint = useCallback(() => {
-    const ring = ringRef.current;
-    if (!ring) return;
+    const ringEl = ring.current;
+    if (!ringEl) return;
 
-    ring.style.transform = `rotateY(${angle.current}deg)`;
+    ringEl.style.transform = `rotateY(${angle.current}deg)`;
 
-    ring.querySelectorAll<HTMLElement>("[data-face]").forEach((face, i) => {
-      const offset = wrap180(i * STEP + angle.current);
+    const slots = ringEl.children;
+
+    for (let i = 0; i < slots.length; i += 1) {
+      const face = (slots[i] as HTMLElement).firstElementChild as HTMLElement | null;
+      if (!face) continue;
+
+      const offset = wrap(i * STEP + angle.current);
       const distance = Math.min(1, Math.abs(offset) / 180);
+      const front = Math.abs(offset) < STEP / 2;
 
-      // Cards sit radially on the cylinder, but a card 72 degrees round would
-      // be almost edge-on. Counter-rotating each face by part of its offset
-      // keeps it a readable, angled card instead of a sliver, without
-      // flattening the ring.
-      const turn = offset * (1 - 0.55);
+      face.style.opacity = String(1 - distance * 0.62);
+      // Cards sit radially on the cylinder, but one 72 degrees round would be
+      // edge-on. Counter-rotating by part of the offset keeps it a readable,
+      // angled card while the ring stays a ring.
+      face.style.transform =
+        `translateY(${(distance * 12).toFixed(2)}px) ` +
+        `rotateY(${(-offset * 0.45).toFixed(2)}deg) ` +
+        `scale(${(1.05 - distance * 0.17).toFixed(3)})`;
+      face.style.zIndex = String(1000 - Math.round(distance * 900));
 
-      face.style.opacity = String(1 - distance * 0.55);
-      face.style.transform = `rotateY(${-turn}deg) scale(${1.02 - distance * 0.16})`;
-      face.style.filter = `brightness(${1 - distance * 0.34}) saturate(${1 - distance * 0.22})`;
-    });
+      if (filtersOn.current) {
+        face.style.filter =
+          `brightness(${(1 - distance * 0.38).toFixed(3)}) ` +
+          `saturate(${(1 - distance * 0.2).toFixed(3)})`;
+      }
+
+      const flag = front ? "true" : "false";
+      if (face.dataset.active !== flag) face.dataset.active = flag;
+    }
   }, []);
 
-  /** Tween the ring to an absolute angle, keeping the front card's accent lit. */
-  const tweenTo = useCallback(
-    (target: number, duration = 0.85) => {
-      tween.current?.kill();
+  /** Spring the ring toward its target, once per frame. */
+  useEffect(() => {
+    const tick = (_time: number, deltaTime: number) => {
+      if (!onScreen.current) return;
 
-      // The ring is turned by -index*STEP, so the card at the front is the
-      // one whose slot cancels the current angle.
-      const nearest = (((-Math.round(target / STEP) % COUNT) + COUNT) % COUNT);
-      if (nearest !== active.current) {
-        active.current = nearest;
-        setIndex(nearest);
-        stageRef.current?.style.setProperty("--accent", showcase[nearest].accent);
+      const dt = Math.min(deltaTime / 1000, 0.05);
+
+      if (reduce.current) {
+        angle.current = target.current;
+        velocity.current = 0;
+      } else if (dragging.current) {
+        // Follow the finger closely, but never exactly, so it reads as weight.
+        angle.current += (target.current - angle.current) * Math.min(1, dt * 18);
+      } else {
+        // Critically damped: arrives quickly, settles without bouncing.
+        const stiffness = 110;
+        const damping = 20;
+        const accel =
+          (target.current - angle.current) * stiffness - velocity.current * damping;
+        velocity.current += accel * dt;
+        angle.current += velocity.current * dt;
+
+        if (
+          Math.abs(target.current - angle.current) < 0.02 &&
+          Math.abs(velocity.current) < 0.4
+        ) {
+          angle.current = target.current;
+          velocity.current = 0;
+        }
       }
 
-      if (reduced.current) {
-        angle.current = target;
+      paint();
+
+      const next = indexAt(angle.current);
+      if (next !== active.current) {
+        active.current = next;
+        setIndex(next);
+      }
+    };
+
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, [paint]);
+
+  const goTo = useCallback(
+    (i: number) => {
+      const n = ((i % COUNT) + COUNT) % COUNT;
+      const wanted = -n * STEP;
+      target.current = angle.current + wrap(wanted - angle.current);
+      if (reduce.current) {
+        angle.current = target.current;
+        velocity.current = 0;
         paint();
-        return;
       }
-
-      tween.current = gsap.to(angle, {
-        current: target,
-        duration,
-        ease: "power3.out",
-        onUpdate: paint,
-        onComplete: () => {
-          angle.current = target;
-          paint();
-        },
-      });
+      interactedAt.current = Date.now();
     },
     [paint],
   );
 
-  /** Step one card forward or back along the ring. */
   const step = useCallback(
-    // Turning the ring by -STEP is what brings the next card round: the front
-    // card is the one whose slot angle cancels the ring's rotation.
-    (direction: 1 | -1) => tweenTo(angle.current - direction * STEP),
-    [tweenTo],
-  );
-
-  /** Bring a specific card to the front, by the shortest way round. */
-  const jump = useCallback(
-    (i: number) => {
-      const wanted = -i * STEP;
-      tweenTo(angle.current + wrap180(wanted - angle.current));
+    (direction: 1 | -1) => {
+      // Base on the target, not the current angle, so fast clicks accumulate.
+      const slot = Math.round(-target.current / STEP);
+      target.current = -(slot + direction) * STEP;
+      if (reduce.current) {
+        angle.current = target.current;
+        velocity.current = 0;
+        paint();
+      }
+      interactedAt.current = Date.now();
     },
-    [tweenTo],
+    [paint],
   );
 
-  const nudgeIdle = useCallback(() => {
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    resumeTimer.current = setTimeout(() => setHolding(false), IDLE_RESUME_MS);
-  }, []);
+  /** Card width and ring radius for the current viewport. */
+  const measure = useCallback(() => {
+    const el = stage.current;
+    if (!el) return;
 
-  // Size the ring: the radius follows the card width so cards never overlap,
-  // and it shrinks on narrow screens where a big cylinder would clip.
-  useEffect(() => {
-    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vw = window.innerWidth;
+    const cardW = Math.round(
+      Math.min(380, Math.max(228, vw * (vw < 640 ? 0.66 : 0.44))),
+    );
+    const radius = Math.round((cardW / 2 / Math.tan(Math.PI / COUNT)) * 1.28);
 
-    const measure = () => {
-      const stage = stageRef.current;
-      if (!stage) return;
+    el.style.setProperty("--card-w", `${cardW}px`);
+    el.style.setProperty("--carousel-radius", `${radius}px`);
 
-      const width = Math.min(380, Math.max(236, window.innerWidth * 0.62));
-      const radius = Math.round(((width / 2) / Math.tan(Math.PI / COUNT)) * 1.32);
+    // Filters on five large cards are cheap on a desktop and not on a phone.
+    const next = vw >= 768;
+    if (next !== filtersOn.current) {
+      filtersOn.current = next;
+      if (!next) {
+        ring.current
+          ?.querySelectorAll<HTMLElement>("[data-face]")
+          .forEach((face) => {
+            face.style.filter = "";
+          });
+      }
+    }
 
-      stage.style.setProperty("--card-w", `${width}px`);
-      stage.style.setProperty("--carousel-radius", `${radius}px`);
-      stage.style.setProperty("--accent", showcase[active.current].accent);
-      paint();
-      setReady(true);
-    };
-
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    paint();
+    el.dataset.ready = "true";
   }, [paint]);
 
-  // Horizontal wheel turns the ring; vertical wheel is left to the page, so
-  // the carousel never traps someone trying to scroll past it.
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+    measure();
 
-    let carried = 0;
+    const el = stage.current;
+    const observer = new ResizeObserver(() => measure());
+    if (el) observer.observe(el);
+    window.addEventListener("resize", measure);
 
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting;
+      },
+      { rootMargin: "160px" },
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduce.current = query.matches;
+
+    const onChange = () => {
+      reduce.current = query.matches;
+    };
+    query.addEventListener("change", onChange);
+
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (el) el.style.setProperty("--accent", showcase[index].accent);
+  }, [index]);
+
+  /** Horizontal wheel turns the ring; vertical wheel keeps scrolling the page. */
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+
+    let carry = 0;
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-      event.preventDefault();
-      carried += event.deltaX;
+      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (!horizontal) return;
 
-      if (Math.abs(carried) > 60) {
-        step(carried > 0 ? 1 : -1);
-        carried = 0;
-        setHolding(true);
-        nudgeIdle();
+      event.preventDefault();
+      carry += event.deltaX;
+
+      if (Math.abs(carry) > 48) {
+        step(carry > 0 ? 1 : -1);
+        carry = 0;
       }
     };
 
-    stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, [step, nudgeIdle]);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [step]);
 
-  // Autoplay: off for reduced motion, off while held, paused or mid-drag.
   useEffect(() => {
-    if (paused || holding || reduced.current) return;
+    if (paused || hovering || reduce.current) return;
 
-    const id = setInterval(() => step(1), AUTOPLAY_MS);
-    return () => clearInterval(id);
-  }, [paused, holding, step]);
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      if (Date.now() - interactedAt.current < IDLE_MS) return;
+      step(1);
+    }, AUTOPLAY_MS);
 
-  // ── drag ────────────────────────────────────────────────────────────────
-  const drag = useRef({ down: false, startX: 0, startAngle: 0, lastX: 0, lastT: 0, velocity: 0 });
+    return () => window.clearInterval(id);
+  }, [paused, hovering, step]);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
-    tween.current?.kill();
-    drag.current = {
-      down: true,
-      startX: event.clientX,
-      startAngle: angle.current,
-      lastX: event.clientX,
-      lastT: performance.now(),
-      velocity: 0,
-    };
-    dragged.current = 0;
-    setHolding(true);
     event.currentTarget.setPointerCapture(event.pointerId);
+    dragging.current = true;
+    setIsDragging(true);
+    velocity.current = 0;
+    target.current = angle.current;
+    pointer.current = {
+      x: event.clientX,
+      angle: angle.current,
+      moved: 0,
+      lastX: event.clientX,
+      lastT: event.timeStamp,
+    };
+    interactedAt.current = event.timeStamp;
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d.down) return;
+    if (!dragging.current) return;
 
-    const now = performance.now();
-    const elapsed = Math.max(1, now - d.lastT);
-    const next = d.startAngle + (event.clientX - d.startX) * DRAG_DEG_PER_PX;
+    const p = pointer.current;
+    const dx = event.clientX - p.x;
+    p.moved = Math.max(p.moved, Math.abs(dx));
+    target.current = p.angle + dx * DEG_PER_PX;
 
-    d.velocity = (next - angle.current) / elapsed; // degrees per millisecond
-    d.lastX = event.clientX;
-    d.lastT = now;
-
-    dragged.current = Math.max(dragged.current, Math.abs(event.clientX - d.startX));
-    angle.current = next;
-    paint();
+    const now = event.timeStamp;
+    const dt = Math.max(8, now - p.lastT);
+    velocity.current = ((event.clientX - p.lastX) * DEG_PER_PX) / dt;
+    p.lastX = event.clientX;
+    p.lastT = now;
   };
 
-  const onPointerUp = () => {
-    const d = drag.current;
-    if (!d.down) return;
-    d.down = false;
+  const onPointerUp = (event?: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging.current) return;
 
-    // Let the throw carry, then settle on the nearest card so the ring never
-    // comes to rest between two of them. The throw is capped at a card and a
-    // half: a hard flick should feel weighty, not spin the ring twice round.
-    const momentum = Math.max(-STEP * 1.5, Math.min(STEP * 1.5, d.velocity * 120));
-    const projected = angle.current + momentum;
-    dragEndedAt.current = performance.now();
+    dragging.current = false;
+    setIsDragging(false);
+
+    // Project the throw forward, capped so a flick never spins the ring twice.
+    const throwDeg = Math.max(
+      -STEP * 1.6,
+      Math.min(STEP * 1.6, velocity.current * 150),
+    );
+    const projected = angle.current + throwDeg;
     const slot = Math.round(-projected / STEP);
-    const target = -slot * STEP + 360 * Math.round((projected - -slot * STEP) / 360);
+    const snapped = -slot * STEP;
 
-    tweenTo(target, 0.9);
-    setHolding(false);
-    nudgeIdle();
+    // Take the equivalent angle nearest where we already are.
+    target.current = snapped + 360 * Math.round((angle.current - snapped) / 360);
+
+    dragEndedAt.current = event?.timeStamp ?? Number.POSITIVE_INFINITY;
+    interactedAt.current = dragEndedAt.current;
+  };
+
+  const onCardClick = (event: React.MouseEvent, i: number) => {
+    const justDragged =
+      event.timeStamp - dragEndedAt.current < CLICK_GRACE &&
+      pointer.current.moved > TAP_SLOP;
+
+    if (justDragged) {
+      event.preventDefault();
+      return;
+    }
+
+    // An off-centre card turns to the front rather than navigating.
+    if (i !== active.current) {
+      event.preventDefault();
+      goTo(i);
+    }
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
       step(1);
-      setHolding(true);
-      nudgeIdle();
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       step(-1);
-      setHolding(true);
-      nudgeIdle();
     } else if (event.key === "Home") {
       event.preventDefault();
-      jump(0);
+      goTo(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      jump(COUNT - 1);
+      goTo(COUNT - 1);
     }
   };
 
   return (
-    <div className="relative">
+    <div className="carousel">
       <div className="carousel-clip">
         <div
-          ref={stageRef}
+          ref={stage}
           className="carousel-stage"
-        data-ready={ready ? "true" : "false"}
-        role="group"
-        aria-roledescription="carousel"
-        aria-label="Selected work"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onPointerEnter={() => setHolding(true)}
-        onPointerLeave={() => setHolding(false)}
-        onFocus={() => setHolding(true)}
-        onBlur={() => setHolding(false)}
-      >
-        <div aria-hidden className="carousel-floor" />
+          data-dragging={isDragging}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="Selected work"
+          tabIndex={0}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerEnter={() => setHovering(true)}
+          onPointerLeave={() => {
+            setHovering(false);
+            onPointerUp();
+          }}
+          onFocus={() => setHovering(true)}
+          onBlur={() => setHovering(false)}
+          onKeyDown={onKeyDown}
+        >
+          <span aria-hidden className="carousel-floor" />
 
-        <ul ref={ringRef} className="carousel-ring">
-          {showcase.map((project, i) => {
-            const isActive = i === index;
-
-            return (
+          <ul ref={ring} className="carousel-ring">
+            {showcase.map((project, i) => (
               <li
                 key={project.slug}
                 className="carousel-slot"
                 style={{ "--slot-angle": `${i * STEP}deg` } as React.CSSProperties}
               >
-                <div
-                  className="carousel-face"
-                  data-face
-                  style={{ "--accent": project.accent } as React.CSSProperties}
-                >
+                <div className="carousel-face" data-face data-active="false">
                   <Link
                     href={`/work/${project.slug}`}
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={(event) => {
-                      // A drag ends with a click; ignore that one, and turn an
-                      // inactive card to the front instead of navigating away.
-                      // Only the click that a drag itself produces is swallowed.
-                      // A keyboard activation has no recent pointer-up, so it
-                      // always navigates.
-                      if (dragged.current > 8 && performance.now() - dragEndedAt.current < 350) {
-                        event.preventDefault();
-                        return;
-                      }
-                      if (!isActive) {
-                        event.preventDefault();
-                        jump(i);
-                      }
-                    }}
-                    onFocus={() => {
-                      if (!isActive) jump(i);
-                    }}
+                    className="carousel-card"
                     draggable={false}
                     onDragStart={(event) => event.preventDefault()}
-                    className="carousel-card"
+                    onClick={(event) => onCardClick(event, i)}
+                    onFocus={() => {
+                      if (i !== active.current) goTo(i);
+                    }}
+                    aria-current={i === index ? "true" : undefined}
                   >
                     <span className="carousel-art">
-                      {project.image ? (
+                      {project.screenshot ? (
                         <Image
-                          src={project.image}
-                          alt={`${project.name} preview`}
+                          src={project.screenshot.src}
+                          alt={project.screenshot.alt}
                           fill
-                          sizes="(max-width: 768px) 62vw, 380px"
+                          sizes="(max-width: 640px) 66vw, 380px"
                           className="object-cover"
                         />
                       ) : (
                         <>
                           <span aria-hidden className="carousel-grid" />
-                          <span aria-hidden className="carousel-mark">
-                            {project.monogram}
+                          <span className="carousel-mark">{project.monogram}</span>
+                          <span className="carousel-pending">
+                            Screenshot pending
                           </span>
-                          <span className="carousel-pending">Screenshot pending</span>
                         </>
                       )}
-                      <span className="carousel-sheen" aria-hidden />
+                      <span aria-hidden className="carousel-sheen" />
                     </span>
 
                     <span className="carousel-copy">
-                      <span className="carousel-category">{project.filters[0]}</span>
+                      <span className="carousel-category">{project.category}</span>
                       <span className="carousel-title">{project.name}</span>
                       <span className="carousel-focus">{project.focus}</span>
                       <span className="carousel-foot">
                         <span className="carousel-status">
-                          {project.status === "to confirm" ? "Details to confirm" : project.status}
+                          {project.status === "to confirm"
+                            ? "To confirm"
+                            : project.status}
                         </span>
-                        <span aria-hidden className="carousel-go">
-                          Case study ↗
-                        </span>
+                        <span className="carousel-go">Case study</span>
                       </span>
                     </span>
                   </Link>
                 </div>
               </li>
-            );
-          })}
-        </ul>
-
-          <p className="sr-only" aria-live="polite">
-            {showcase[index].name}
-          </p>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="mt-8 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
+      <div className="carousel-controls">
+        <div className="carousel-group">
           <button
             type="button"
             className="carousel-control"
             onClick={() => step(-1)}
             aria-label="Previous project"
           >
-            ←
+            <svg viewBox="0 0 16 16" aria-hidden width="14" height="14">
+              <path
+                d="M10 3 5 8l5 5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
           <button
             type="button"
@@ -380,32 +474,62 @@ export default function ProjectCarousel() {
             onClick={() => step(1)}
             aria-label="Next project"
           >
-            →
-          </button>
-          <button
-            type="button"
-            className="carousel-control w-auto px-4 text-[11px] uppercase tracking-[0.18em]"
-            onClick={() => setPaused((p) => !p)}
-            aria-pressed={paused}
-          >
-            {paused ? "Play" : "Pause"}
+            <svg viewBox="0 0 16 16" aria-hidden width="14" height="14">
+              <path
+                d="M6 3l5 5-5 5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         </div>
 
-        <ol className="flex items-center gap-2">
+        <div className="carousel-group" role="tablist" aria-label="Choose a project">
           {showcase.map((project, i) => (
-            <li key={project.slug}>
-              <button
-                type="button"
-                onClick={() => jump(i)}
-                aria-label={`Show ${project.name}`}
-                aria-current={i === index ? "true" : undefined}
-                className="carousel-dot"
-              />
-            </li>
+            <button
+              key={project.slug}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={project.name}
+              className="carousel-dot"
+              onClick={() => goTo(i)}
+            />
           ))}
-        </ol>
+        </div>
+
+        <div className="carousel-group">
+          <span className="carousel-count" aria-hidden>
+            {String(index + 1).padStart(2, "0")} / {String(COUNT).padStart(2, "0")}
+          </span>
+          <button
+            type="button"
+            className="carousel-control"
+            onClick={() => setPaused((value) => !value)}
+            aria-pressed={paused}
+            aria-label={
+              paused ? "Resume automatic rotation" : "Pause automatic rotation"
+            }
+          >
+            {paused ? (
+              <svg viewBox="0 0 16 16" aria-hidden width="12" height="12">
+                <path d="M4 3l9 5-9 5z" fill="currentColor" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" aria-hidden width="12" height="12">
+                <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
+              </svg>
+            )}
+          </button>
+        </div>
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {`${showcase[index].name}, project ${index + 1} of ${COUNT}`}
+      </p>
     </div>
   );
 }
