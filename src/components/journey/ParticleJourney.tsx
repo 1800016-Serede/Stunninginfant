@@ -214,6 +214,9 @@ function Field({ count, anchors }: { count: number; anchors: string[] }) {
     raycaster.setFromCamera(ndc.current, camera);
     raycaster.ray.at(camera.position.z, pointerWorld);
     u.uPointer.value.copy(pointerWorld);
+    // R3F uniforms are mutable objects read by the renderer every frame; that
+    // is the intended contract, so the immutability rule does not apply here.
+    // eslint-disable-next-line react-hooks/immutability
     u.uT.value = t;
     u.uTime.value = state.clock.elapsedTime;
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { hero, sections, site } from "@/content/site";
 import JourneyLayer from "@/components/journey/JourneyLayer";
 import SiteNav from "@/components/nav/SiteNav";
+import ProjectCarousel from "@/components/work/ProjectCarousel";
 
 function ScrollCue() {
   return (
@@ -56,6 +57,31 @@ function Section({
   );
 }
 
+function WorkSection({ section, index }: { section: (typeof sections)[number]; index: number }) {
+  const flip = index % 2 === 1;
+
+  return (
+    <section id={section.id} className="section-shell relative z-10">
+      <div className="shell">
+        <div className={`scrim ${flip ? "scrim-right ml-auto text-right" : ""} max-w-2xl`}>
+          <p className={`eyebrow flex items-center gap-3 ${flip ? "justify-end" : ""}`}>
+            <span aria-hidden className="h-px w-8 bg-hairline" />
+            {section.label}
+          </p>
+          <h2 className="mt-6 text-[clamp(1.85rem,4vw,3rem)] leading-[1.04] tracking-[-0.02em]">
+            {section.title}
+          </h2>
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-dim">{section.lede}</p>
+        </div>
+
+        <div className="mt-12 md:mt-16">
+          <ProjectCarousel />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -100,17 +126,21 @@ export default function Home() {
           <ScrollCue />
         </section>
 
-        {sections.map((section, index) => (
-          <Section
-            key={section.id}
-            id={section.id}
-            label={section.label}
-            title={section.title}
-            lede={section.lede}
-            pending={section.pending}
-            index={index}
-          />
-        ))}
+        {sections.map((section, index) =>
+          section.id === "work" ? (
+            <WorkSection key={section.id} section={section} index={index} />
+          ) : (
+            <Section
+              key={section.id}
+              id={section.id}
+              label={section.label}
+              title={section.title}
+              lede={section.lede}
+              pending={section.pending}
+              index={index}
+            />
+          ),
+        )}
 
         <footer className="relative z-10 border-t border-hairline">
           <div className="shell flex flex-col gap-4 py-10 text-[12px] text-ink-dim sm:flex-row sm:items-center sm:justify-between">

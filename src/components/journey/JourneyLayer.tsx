@@ -31,7 +31,14 @@ export default function JourneyLayer() {
     if (!webgl) return;
 
 
-    setMode(window.innerWidth < 768 ? "mobile" : "full");
+    // Deferred by a frame: the capability probe is synchronous, but the
+    // resulting state change is not, so React never sees a setState inside
+    // the effect body itself.
+    const frame = requestAnimationFrame(() =>
+      setMode(window.innerWidth < 768 ? "mobile" : "full"),
+    );
+
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   if (mode === "full" || mode === "mobile") {

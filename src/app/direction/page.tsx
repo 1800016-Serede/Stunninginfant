@@ -131,7 +131,7 @@ export default function Direction() {
       <section className="mt-20">
         <h2 className="text-[clamp(1.5rem,2.4vw,2rem)]">Section layout concepts</h2>
         <p className="mt-3 text-[13.5px] text-ink-dim">
-          Ten sections, ten different shapes. No section repeats another's layout.
+          Ten sections, ten different shapes. No section repeats another&rsquo;s layout.
         </p>
         <div className="mt-8">
           {sectionOrder.map((section, index) => (
