@@ -83,6 +83,8 @@ function Field({ count, anchors }: { count: number; anchors: string[] }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const pointsRef = useRef<THREE.Points>(null);
   const guideRef = useRef<THREE.Group>(null);
+  const farRef = useRef<THREE.Points>(null);
+  const parallax = useRef(new THREE.Vector2(0, 0));
 
   const shapes = useMemo(() => buildShapes(count), [count]);
 
@@ -123,6 +125,29 @@ function Field({ count, anchors }: { count: number; anchors: string[] }) {
 
   useEffect(() => {
   }, [geometry]);
+
+  // A distant shell of dust behind the sculpture: slower, dimmer and offset
+  // the other way, which is what makes the field read as depth.
+  const farGeometry = useMemo(() => {
+    const far = 900;
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(far * 3);
+    let rand = 987654321;
+    const next = () => {
+      rand = (rand * 16807) % 2147483647;
+      return rand / 2147483647;
+    };
+    for (let i = 0; i < far; i++) {
+      const theta = next() * Math.PI * 2;
+      const phi = Math.acos(next() * 2 - 1);
+      const r = 6.5 + next() * 5.5;
+      positions[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+      positions[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * r;
+      positions[i * 3 + 2] = Math.cos(phi) * r * 0.6 - 2.5;
+    }
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    return geo;
+  }, []);
 
   const uniforms = useMemo(
     () => ({
@@ -223,13 +248,42 @@ function Field({ count, anchors }: { count: number; anchors: string[] }) {
     if (guideRef.current) {
       guideRef.current.position.copy(u.uLight.value);
     }
+    // The field turns and slides with the cursor so the composition has
+    // parallax instead of behaving like a flat backdrop.
+    const drift = Math.sin(state.clock.elapsedTime * 0.12) * 0.06;
+    const ease = Math.min(1, delta * 2.2);
+    parallax.current.x += (ndc.current.x * 0.16 - parallax.current.x) * ease;
+    parallax.current.y += (ndc.current.y * 0.1 - parallax.current.y) * ease;
+
     if (pointsRef.current) {
-      pointsRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.12) * 0.06;
+      pointsRef.current.rotation.y = drift + parallax.current.x;
+      pointsRef.current.rotation.x = -parallax.current.y;
+      pointsRef.current.position.x = parallax.current.x * 0.5;
+      pointsRef.current.position.y = parallax.current.y * 0.3;
+    }
+    if (farRef.current) {
+      farRef.current.rotation.y = drift * -0.4 - parallax.current.x * 0.5;
+      farRef.current.rotation.x = parallax.current.y * 0.35;
+      farRef.current.position.x = -parallax.current.x * 0.35;
+      farRef.current.position.y = -parallax.current.y * 0.2;
     }
   });
 
   return (
     <>
+      <points ref={farRef} geometry={farGeometry} frustumCulled={false}>
+        <pointsMaterial
+          color="#6d6790"
+          size={0.035}
+          sizeAttenuation
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
+      </points>
+
       <points ref={pointsRef} geometry={geometry} frustumCulled={false}>
         <shaderMaterial
           ref={materialRef}

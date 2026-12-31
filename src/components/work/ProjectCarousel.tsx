@@ -67,20 +67,20 @@ export default function ProjectCarousel() {
       const distance = Math.min(1, Math.abs(offset) / 180);
       const front = Math.abs(offset) < STEP / 2;
 
-      face.style.opacity = String(1 - distance * 0.62);
+      face.style.opacity = String(1 - distance * 0.5);
       // Cards sit radially on the cylinder, but one 72 degrees round would be
       // edge-on. Counter-rotating by part of the offset keeps it a readable,
       // angled card while the ring stays a ring.
       face.style.transform =
-        `translateY(${(distance * 12).toFixed(2)}px) ` +
-        `rotateY(${(-offset * 0.45).toFixed(2)}deg) ` +
-        `scale(${(1.05 - distance * 0.17).toFixed(3)})`;
+        `translateY(${(distance * 16).toFixed(2)}px) ` +
+        `rotateY(${(-offset * 0.6).toFixed(2)}deg) ` +
+        `scale(${(1.12 - distance * 0.2).toFixed(3)})`;
       face.style.zIndex = String(1000 - Math.round(distance * 900));
 
       if (filtersOn.current) {
         face.style.filter =
-          `brightness(${(1 - distance * 0.38).toFixed(3)}) ` +
-          `saturate(${(1 - distance * 0.2).toFixed(3)})`;
+          `brightness(${(1 - distance * 0.32).toFixed(3)}) ` +
+          `saturate(${(1 - distance * 0.16).toFixed(3)})`;
       }
 
       const flag = front ? "true" : "false";
@@ -168,10 +168,8 @@ export default function ProjectCarousel() {
     if (!el) return;
 
     const vw = window.innerWidth;
-    const cardW = Math.round(
-      Math.min(380, Math.max(228, vw * (vw < 640 ? 0.66 : 0.44))),
-    );
-    const radius = Math.round((cardW / 2 / Math.tan(Math.PI / COUNT)) * 1.28);
+    const cardW = Math.min(392, Math.max(248, vw * (vw < 640 ? 0.78 : 0.46)));
+    const radius = Math.round((cardW / 2 / Math.tan(Math.PI / COUNT)) * (vw < 640 ? 1.44 : 1.54));
 
     el.style.setProperty("--card-w", `${cardW}px`);
     el.style.setProperty("--carousel-radius", `${radius}px`);
@@ -408,10 +406,10 @@ export default function ProjectCarousel() {
                     aria-current={i === index ? "true" : undefined}
                   >
                     <span className="carousel-art">
-                      {project.screenshot ? (
+                      {project.cover ? (
                         <Image
-                          src={project.screenshot.src}
-                          alt={project.screenshot.alt}
+                          src={project.cover.src}
+                          alt={project.cover.alt}
                           fill
                           sizes="(max-width: 640px) 66vw, 380px"
                           className="object-cover"

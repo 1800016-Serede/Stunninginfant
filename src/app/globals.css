@@ -280,42 +280,46 @@
 }
 
 /* ---------------------------------------------------------------
-   Work carousel. Cards are positioned on a cylinder inside a
-   perspective stage; the ring turns and every card's turn, scale,
-   opacity, lift and depth follow from its offset from the front.
+   Work carousel. Cards sit on a cylinder inside a perspective stage
+   and one ring angle drives every card's turn, lift, scale, depth,
+   brightness and opacity. Phase 3 tuning: a wider radius for spatial
+   separation, a larger active card, and two ambient light pools.
    --------------------------------------------------------------- */
-
-@layer base {
-  /* Anchor links land below the fixed bar rather than under it. */
-  html {
-    scroll-padding-top: 96px;
-  }
-}
 
 @layer components {
   .carousel {
     position: relative;
   }
 
-  /* Clips the ring at the viewport edges without flattening the 3D: the
-     perspective lives on the stage inside, not on this box. The padding gives
-     the card shadows room before they are cut. */
+  /* Cool light behind the ring, opposite the warm accent pool below. */
+  .carousel::before {
+    content: "";
+    position: absolute;
+    inset: 6% 0 10%;
+    z-index: 0;
+    background: radial-gradient(58% 52% at 50% 52%, rgba(79, 216, 232, 0.1), transparent 72%);
+    filter: blur(42px);
+    pointer-events: none;
+  }
+
   .carousel-clip {
+    position: relative;
+    z-index: 1;
     overflow: hidden;
-    padding-block: 56px;
-    margin-block: -56px;
+    padding-block: 64px;
+    margin-block: -64px;
   }
 
   .carousel-stage {
     position: relative;
-    height: clamp(368px, 52vw, 500px);
-    perspective: 1400px;
-    perspective-origin: 50% 46%;
+    height: clamp(430px, 46vw, 540px);
+    perspective: 1250px;
+    perspective-origin: 50% 44%;
     touch-action: pan-y;
     cursor: grab;
     outline: none;
-    --card-w: 340px;
-    --carousel-radius: 320px;
+    --card-w: 360px;
+    --carousel-radius: 340px;
     --accent: var(--color-violet);
   }
 
@@ -325,27 +329,32 @@
 
   .carousel-stage:focus-visible {
     outline: 2px solid var(--color-cyan);
-    outline-offset: 10px;
-    border-radius: 26px;
+    outline-offset: 12px;
+    border-radius: 28px;
   }
 
-  /* Ambient light pooled under the front card, tinted by the project. */
+  @media (max-width: 639px) {
+    .carousel-stage {
+      height: 470px;
+      perspective: 1000px;
+      perspective-origin: 50% 46%;
+    }
+  }
+
   .carousel-floor {
     position: absolute;
     left: 50%;
-    bottom: -6%;
-    width: min(780px, 94%);
+    bottom: -2%;
+    width: min(820px, 96%);
     height: 44%;
     transform: translateX(-50%);
-    background: radial-gradient(
-      50% 62% at 50% 62%,
-      color-mix(in srgb, var(--accent) 30%, transparent),
-      transparent 72%
-    );
-    filter: blur(36px);
-    opacity: 0.85;
+    background:
+      radial-gradient(46% 58% at 50% 62%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%),
+      radial-gradient(70% 40% at 50% 80%, rgba(79, 216, 232, 0.1), transparent 70%);
+    filter: blur(38px);
+    opacity: 0.9;
+    transition: background 800ms var(--ease-out-quint);
     pointer-events: none;
-    transition: background 700ms var(--ease-out-quint);
   }
 
   .carousel-ring {
@@ -362,8 +371,7 @@
     width: var(--card-w);
     margin-left: calc(var(--card-w) / -2);
     transform-style: preserve-3d;
-    transform: translateY(-50%) rotateY(var(--slot-angle))
-      translateZ(var(--carousel-radius));
+    transform: translateY(-50%) rotateY(var(--slot-angle)) translateZ(var(--carousel-radius));
   }
 
   .carousel-face {
@@ -372,8 +380,6 @@
     will-change: transform, opacity;
   }
 
-  /* Nothing is painted until the ring has been measured, so the first frame is
-     never a pile of cards at the centre. */
   .carousel-stage:not([data-ready="true"]) .carousel-face {
     opacity: 0;
   }
@@ -382,38 +388,43 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: 24px;
     border: 1px solid var(--color-hairline);
     background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
     box-shadow:
-      0 40px 80px -40px rgba(0, 0, 0, 0.95),
-      0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      0 2px 0 rgba(255, 255, 255, 0.04) inset,
+      0 30px 60px -30px rgba(0, 0, 0, 0.9),
+      0 60px 120px -60px rgba(0, 0, 0, 0.95);
     -webkit-user-drag: none;
     user-select: none;
     transition:
-      border-color 420ms var(--ease-out-quint),
-      box-shadow 420ms var(--ease-out-quint);
+      border-color 500ms var(--ease-out-quint),
+      box-shadow 500ms var(--ease-out-quint),
+      transform 160ms var(--ease-out-quint);
   }
 
   .carousel-face[data-active="true"] .carousel-card {
-    border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 58%, transparent);
     box-shadow:
-      0 52px 96px -42px rgba(0, 0, 0, 0.95),
+      0 2px 0 rgba(255, 255, 255, 0.06) inset,
       0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
-      0 0 64px -20px color-mix(in srgb, var(--accent) 55%, transparent);
+      0 44px 84px -34px rgba(0, 0, 0, 0.95),
+      0 0 96px -26px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  /* Touch feedback: the active card gives slightly under the finger. */
+  .carousel-stage[data-dragging="true"] .carousel-face[data-active="true"] .carousel-card {
+    transform: scale(0.986);
+    transition-duration: 120ms;
   }
 
   .carousel-art {
     position: relative;
     display: block;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 11;
     overflow: hidden;
     background:
-      radial-gradient(
-        120% 120% at 20% 0%,
-        color-mix(in srgb, var(--accent) 32%, transparent),
-        transparent 62%
-      ),
+      radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
       #0c0c12;
   }
 
@@ -421,10 +432,10 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(242, 240, 234, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(242, 240, 234, 0.055) 1px, transparent 1px);
+      linear-gradient(rgba(242, 240, 234, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 240, 234, 0.06) 1px, transparent 1px);
     background-size: 34px 34px;
-    mask-image: radial-gradient(75% 75% at 50% 40%, #000 28%, transparent 78%);
+    mask-image: radial-gradient(75% 75% at 50% 40%, #000 30%, transparent 78%);
   }
 
   .carousel-mark {
@@ -433,54 +444,52 @@
     display: grid;
     place-items: center;
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6vw, 3.4rem);
+    font-size: clamp(2.8rem, 6vw, 4rem);
     letter-spacing: -0.04em;
-    color: color-mix(in srgb, var(--accent) 76%, white);
-    text-shadow: 0 0 44px color-mix(in srgb, var(--accent) 55%, transparent);
+    color: color-mix(in srgb, var(--accent) 74%, white);
+    text-shadow: 0 0 46px color-mix(in srgb, var(--accent) 55%, transparent);
   }
 
   .carousel-pending {
     position: absolute;
-    left: 14px;
-    bottom: 12px;
+    left: 16px;
+    bottom: 14px;
     font-size: 9px;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: rgba(242, 240, 234, 0.46);
+    color: rgba(242, 240, 234, 0.42);
   }
 
   .carousel-sheen {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      115deg,
-      transparent 42%,
-      rgba(255, 255, 255, 0.085) 50%,
-      transparent 58%
-    );
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.08) 50%, transparent 60%);
     mix-blend-mode: screen;
-    pointer-events: none;
   }
 
+  /* A solid base under the copy keeps titles legible at every angle. */
   .carousel-copy {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 16px 18px 18px;
-    text-align: left;
+    gap: 7px;
+    padding: 18px 20px 20px;
+    border-top: 1px solid rgba(242, 240, 234, 0.06);
+    background: linear-gradient(180deg, rgba(21, 21, 29, 0.94), var(--color-surface));
   }
 
   .carousel-category {
-    font-size: 9px;
-    letter-spacing: 0.24em;
+    font-size: 9.5px;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--accent) 68%, white);
+    color: color-mix(in srgb, var(--accent) 70%, white);
   }
 
   .carousel-title {
     font-family: var(--font-display);
-    font-size: 1.18rem;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.06rem, 1.4vw, 1.32rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
     color: var(--color-ink);
   }
 
@@ -490,7 +499,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-size: 12.5px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--color-ink-dim);
   }
 
@@ -499,16 +508,16 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 6px;
-    padding-top: 10px;
+    margin-top: 8px;
+    padding-top: 12px;
     border-top: 1px solid var(--color-hairline);
   }
 
   .carousel-status {
-    font-size: 9px;
+    font-size: 9.5px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: rgba(242, 240, 234, 0.44);
+    color: rgba(242, 240, 234, 0.42);
   }
 
   .carousel-go {
@@ -517,46 +526,46 @@
     opacity: 0;
     transform: translateX(-4px);
     transition:
-      opacity 300ms var(--ease-out-quint),
-      transform 300ms var(--ease-out-quint);
+      opacity 320ms var(--ease-out-quint),
+      transform 320ms var(--ease-out-quint);
   }
 
   .carousel-card:hover .carousel-go,
-  .carousel-card[aria-current="true"] .carousel-go {
+  .carousel-face[data-active="true"] .carousel-go {
     opacity: 1;
     transform: none;
   }
 
   .carousel-controls {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-top: 26px;
-  }
-
-  .carousel-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    gap: 18px;
+    margin-top: 34px;
   }
 
   .carousel-control {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
-    min-width: 40px;
-    padding-inline: 12px;
+    gap: 9px;
+    height: 42px;
+    min-width: 42px;
+    padding-inline: 16px;
     border-radius: 999px;
     border: 1px solid var(--color-hairline);
-    background: rgba(16, 16, 22, 0.6);
+    background: color-mix(in srgb, var(--color-surface) 78%, transparent);
     color: var(--color-ink);
-    backdrop-filter: blur(8px);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
     transition:
-      border-color 300ms var(--ease-out-quint),
-      background-color 300ms var(--ease-out-quint),
-      transform 300ms var(--ease-out-quint);
+      border-color 320ms var(--ease-out-quint),
+      background-color 320ms var(--ease-out-quint),
+      transform 320ms var(--ease-out-quint);
   }
 
   .carousel-control:hover {
@@ -565,38 +574,80 @@
     transform: translateY(-1px);
   }
 
+  .carousel-count {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-dim);
+  }
+
+  /* 22px targets around a 6px dot: same look, an honest tap area. */
   .carousel-dot {
+    display: grid;
+    place-items: center;
+    height: 22px;
+    width: 22px;
+    border-radius: 999px;
+  }
+
+  .carousel-dot::before {
+    content: "";
+    display: block;
     height: 6px;
     width: 6px;
     border-radius: 999px;
-    background: rgba(242, 240, 234, 0.22);
+    background: rgba(242, 240, 234, 0.24);
     transition:
       width 320ms var(--ease-out-quint),
       background-color 320ms var(--ease-out-quint);
   }
 
-  .carousel-dot[aria-selected="true"] {
-    width: 26px;
+  .carousel-dot[aria-selected="true"]::before {
+    width: 24px;
     background: var(--color-violet);
-  }
-
-  .carousel-count {
-    font-variant-numeric: tabular-nums;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--color-ink-dim);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .carousel-card,
-    .carousel-dot,
     .carousel-control,
-    .carousel-go,
+    .carousel-dot::before,
     .carousel-floor {
       transition-duration: 1ms;
     }
-    .carousel-stage {
-      cursor: default;
-    }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Case study: cinematic cover, editorial body, imagery blocks.
+   --------------------------------------------------------------- */
+
+@layer components {
+  .case-grid {
+    background-image:
+      linear-gradient(rgba(242, 240, 234, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 240, 234, 0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(80% 80% at 30% 18%, #000 18%, transparent 82%);
+  }
+
+  .case-mark {
+    font-size: clamp(9rem, 22vw, 17rem);
+    letter-spacing: -0.06em;
+    opacity: 0.15;
+  }
+
+  /* The hero hands over to the first section instead of cutting. */
+  #top {
+    position: relative;
+  }
+
+  #top::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 26vh;
+    background: linear-gradient(to bottom, transparent, var(--color-void) 88%);
+    pointer-events: none;
   }
 }
