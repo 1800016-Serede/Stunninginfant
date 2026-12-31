@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { hero, sections, site } from "@/content/site";
-import HeroSculpture from "@/components/hero/HeroSculpture";
+import JourneyLayer from "@/components/journey/JourneyLayer";
 import SiteNav from "@/components/nav/SiteNav";
 
 function ScrollCue() {
@@ -8,7 +8,7 @@ function ScrollCue() {
     <div className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center">
       <div className="flex flex-col items-center gap-3">
         <span className="text-[10px] uppercase tracking-[0.3em] text-ink-dim">
-          Scroll
+          Follow the light
         </span>
         <span aria-hidden className="h-10 w-px bg-gradient-to-b from-ink/40 to-transparent" />
       </div>
@@ -18,31 +18,36 @@ function ScrollCue() {
 
 function Section({
   id,
-  index,
+  label,
   title,
   lede,
   pending,
-  offset,
+  index,
 }: {
   id: string;
-  index: string;
+  label: string;
   title: string;
   lede: string;
   pending: string;
-  offset?: boolean;
+  index: number;
 }) {
+  const flip = index % 2 === 1;
+
   return (
-    <section id={id} className="section-shell">
-      <div className="shell grid gap-6 md:grid-cols-[minmax(0,6rem)_minmax(0,1fr)] md:gap-12">
-        <p className="eyebrow pt-2">{index}</p>
-        <div className={offset ? "md:ml-[12%] md:max-w-3xl" : "md:max-w-3xl"}>
-          <h2 className="text-[clamp(1.85rem,4vw,3rem)] leading-[1.04] tracking-[-0.02em]">
+    <section id={id} className="section-shell relative z-10">
+      <div className="shell">
+        <div
+          className={`scrim ${flip ? "scrim-right ml-auto text-right" : ""} max-w-2xl`}
+        >
+          <p className={`eyebrow flex items-center gap-3 ${flip ? "justify-end" : ""}`}>
+            <span aria-hidden className="h-px w-8 bg-hairline" />
+            {label}
+          </p>
+          <h2 className="mt-6 text-[clamp(1.85rem,4vw,3rem)] leading-[1.04] tracking-[-0.02em]">
             {title}
           </h2>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-dim">
-            {lede}
-          </p>
-          <p className="mt-7 text-[11px] uppercase tracking-[0.2em] text-ink-dim">
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-dim">{lede}</p>
+          <p className="mt-6 text-[11px] uppercase tracking-[0.18em] text-ink-dim/80">
             Placeholder · {pending}
           </p>
         </div>
@@ -54,11 +59,12 @@ function Section({
 export default function Home() {
   return (
     <>
+      <JourneyLayer />
       <SiteNav />
-      <main>
-        <section className="ambient relative min-h-[100svh] overflow-hidden">
-          <div className="shell grid min-h-[100svh] items-center gap-10 pt-28 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-24 lg:pb-16">
-            <div className="relative z-10">
+      <main className="relative z-10">
+        <section id="top" className="relative min-h-[100svh] overflow-hidden">
+          <div className="shell flex min-h-[100svh] flex-col justify-center pt-32 pb-28">
+            <div className="scrim max-w-3xl">
               <p className="eyebrow flex items-center gap-3">
                 <span aria-hidden className="h-px w-8 bg-hairline" />
                 {site.role} · {site.location}
@@ -86,16 +92,11 @@ export default function Home() {
                 </Link>
               </div>
 
-              <p className="mt-12 hidden max-w-sm text-[12px] leading-relaxed text-ink-dim md:block">
+              <p className="mt-10 hidden max-w-sm text-[12px] leading-relaxed text-ink-dim md:block">
                 {site.positioning}
               </p>
             </div>
-
-            <div className="relative lg:-ml-10">
-              <HeroSculpture />
-            </div>
           </div>
-
           <ScrollCue />
         </section>
 
@@ -103,23 +104,23 @@ export default function Home() {
           <Section
             key={section.id}
             id={section.id}
-            index={`${String(index + 1).padStart(2, "0")} — ${section.label}`}
+            label={section.label}
             title={section.title}
             lede={section.lede}
             pending={section.pending}
-            offset={index % 2 === 1}
+            index={index}
           />
         ))}
-      </main>
 
-      <footer className="border-t border-hairline">
-        <div className="shell flex flex-col gap-4 py-10 text-[12px] text-ink-dim sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {site.owner} · {site.name}
-          </p>
-          <p className="uppercase tracking-[0.2em]">{site.tagline}</p>
-        </div>
-      </footer>
+        <footer className="relative z-10 border-t border-hairline">
+          <div className="shell flex flex-col gap-4 py-10 text-[12px] text-ink-dim sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              © {site.owner} · {site.name}
+            </p>
+            <p className="uppercase tracking-[0.2em]">{site.tagline}</p>
+          </div>
+        </footer>
+      </main>
     </>
   );
 }
