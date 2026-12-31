@@ -20,6 +20,10 @@
   --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Height of the fixed bar plus a little air. Section tops and in-page
+     anchors both read this, so nothing ever lands under the nav. */
+  --nav-clearance: clamp(5rem, 10vh, 6.5rem);
 }
 
 @layer base {
@@ -229,12 +233,21 @@
 
   /* Sections sit under a fixed bar, so anchors need room above them. */
   .section-shell {
-    scroll-margin-top: 110px;
+    scroll-margin-top: var(--nav-clearance);
     display: flex;
     align-items: center;
-    min-height: 84svh;
+    min-height: 78svh;
     border-top: 1px solid var(--color-hairline);
-    padding-block: clamp(4.5rem, 11vh, 8.5rem);
+    padding-block: clamp(4rem, 9vh, 7rem);
+  }
+
+  /* The portfolio carries the carousel, so it reads from the top: heading and
+     intro line up with the cards instead of floating in the middle of the
+     section with a screenful of empty space above them. */
+  .section-shell[data-layout="flush"] {
+    align-items: flex-start;
+    min-height: 0;
+    padding-block: clamp(2.5rem, 6vh, 4rem) clamp(4rem, 9vh, 7rem);
   }
 
   /* Copy sits on a soft scrim so the particle field never fights the text. */

@@ -11,6 +11,9 @@ export type ProjectMedia = {
   src: string;
   alt: string;
   orientation: "landscape" | "portrait" | "full";
+  /** Intrinsic pixel size, so the image keeps its own ratio wherever it lands. */
+  width?: number;
+  height?: number;
   caption?: string;
 };
 
@@ -53,7 +56,13 @@ export const showcase: ShowcaseProject[] = [
     accent: "var(--color-violet)",
     year: null,
     role: null,
-    cover: null,
+    cover: {
+      src: "/work/Edulink360.png",
+      alt: "Screenshot of the Edulink360 school management platform",
+      orientation: "landscape",
+      width: 1896,
+      height: 876,
+    },
     gallery: [],
     overview:
       "Edulink360 is a school management SaaS platform built to digitise school administration. It brings term billing, fee management, payment tracking and receipting into a single place, so a school can see what has been invoiced, what has been paid and what is outstanding without reconciling paper records.",
@@ -78,7 +87,13 @@ export const showcase: ShowcaseProject[] = [
     accent: "var(--color-cyan)",
     year: null,
     role: null,
-    cover: null,
+    cover: {
+      src: "/work/Mackeldi.png",
+      alt: "Screenshot of the Mackeldi Corporation website",
+      orientation: "landscape",
+      width: 1890,
+      height: 874,
+    },
     gallery: [],
     overview:
       "Mackeldi Corporation is a digital innovation and business venture focused on developing technology-enabled solutions, entrepreneurship and opportunities for smallholder agricultural communities.",
@@ -103,7 +118,13 @@ export const showcase: ShowcaseProject[] = [
     accent: "var(--color-violet)",
     year: null,
     role: null,
-    cover: null,
+    cover: {
+      src: "/work/hospitality-loop.png",
+      alt: "Screenshot of the Hospitality Loop website",
+      orientation: "landscape",
+      width: 1918,
+      height: 831,
+    },
     gallery: [],
     overview:
       "Hospitality Loop is a website design and development project delivered end to end, demonstrating professional digital experiences for hospitality-focused businesses: considered layout, clear structure and a presentation that carries the character of the venue.",
@@ -128,7 +149,13 @@ export const showcase: ShowcaseProject[] = [
     accent: "var(--color-cyan)",
     year: null,
     role: null,
-    cover: null,
+    cover: {
+      src: "/work/serenity-beacon-trust.png",
+      alt: "Screenshot of the Serenity Beacon Trust website",
+      orientation: "landscape",
+      width: 1899,
+      height: 873,
+    },
     gallery: [],
     overview:
       "Serenity Beacon Trust is a community-based organisation working in gender-based violence prevention, child education and mentorship, climate action, community health and the empowerment of vulnerable groups. The digital presence gives that work a clear, credible home online.",
@@ -153,7 +180,13 @@ export const showcase: ShowcaseProject[] = [
     accent: "var(--color-violet)",
     year: null,
     role: null,
-    cover: null,
+    cover: {
+      src: "/work/tana-river-awards.png",
+      alt: "Screenshot of the Tana River Excellence Awards website",
+      orientation: "landscape",
+      width: 1897,
+      height: 873,
+    },
     gallery: [],
     overview:
       "The Tana River Excellence Awards is an event and recognition initiative supported by digital infrastructure for online voting, nominee presentation, ticketing, event branding and audience engagement, so the programme runs on its own platform rather than on scattered tools.",

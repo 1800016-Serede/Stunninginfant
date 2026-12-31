@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { submitEnquiry, type EnquiryState } from "@/app/contact/actions";
 import { contactLinks } from "@/content/site";
 
@@ -19,11 +19,18 @@ const field =
 
 export default function ContactForm() {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialEnquiryState);
+  const formRef = useRef<HTMLFormElement>(null);
   const error = (key: string) => state.errors[key];
+
+  // Clear the fields only once the server has confirmed delivery, so a failed
+  // send never wipes what the person just typed.
+  useEffect(() => {
+    if (state.status === "success") formRef.current?.reset();
+  }, [state.status]);
 
   return (
     <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-20">
-      <form action={formAction} noValidate className="max-w-[640px]">
+      <form ref={formRef} action={formAction} noValidate className="max-w-[640px]">
         <div className="grid gap-6 sm:grid-cols-2">
           <label className="block">
             <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">Name</span>
@@ -31,6 +38,7 @@ export default function ContactForm() {
               name="name"
               type="text"
               autoComplete="name"
+              maxLength={80}
               required
               aria-invalid={Boolean(error("name"))}
               aria-describedby={error("name") ? "error-name" : undefined}
@@ -49,6 +57,7 @@ export default function ContactForm() {
               name="email"
               type="email"
               autoComplete="email"
+              maxLength={160}
               required
               aria-invalid={Boolean(error("email"))}
               aria-describedby={error("email") ? "error-email" : undefined}
@@ -65,7 +74,13 @@ export default function ContactForm() {
             <span className="text-[10px] uppercase tracking-[0.24em] text-ink-dim">
               Organisation <span className="normal-case tracking-normal">(optional)</span>
             </span>
-            <input name="organisation" type="text" autoComplete="organization" className={field} />
+            <input
+              name="organisation"
+              type="text"
+              autoComplete="organization"
+              maxLength={120}
+              className={field}
+            />
           </label>
 
           <label className="block">
@@ -100,6 +115,7 @@ export default function ContactForm() {
           <textarea
             name="details"
             rows={5}
+            maxLength={4000}
             required
             aria-invalid={Boolean(error("details"))}
             aria-describedby={error("details") ? "error-details" : undefined}
@@ -129,7 +145,11 @@ export default function ContactForm() {
             role="status"
             aria-live="polite"
             className={`text-[12.5px] ${
-              state.status === "error" ? "text-violet" : "text-ink-dim"
+              state.status === "error"
+                ? "text-violet"
+                : state.status === "success"
+                  ? "text-cyan"
+                  : "text-ink-dim"
             }`}
           >
             {state.message}

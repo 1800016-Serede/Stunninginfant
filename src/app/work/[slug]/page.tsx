@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bySlug, nextProject, showcase } from "@/content/projects";
+import SiteNav from "@/components/nav/SiteNav";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -57,18 +58,58 @@ export default async function CaseStudy({ params }: Params) {
   ].filter((fact): fact is { label: string; value: string } => Boolean(fact));
 
   return (
-    <main className="relative z-10 pb-24">
-      <header className="relative isolate flex min-h-[64svh] flex-col justify-end overflow-hidden border-b border-hairline pb-14 pt-32">
-        {project.cover ? (
-          <Image
-            src={project.cover.src}
-            alt={project.cover.alt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        ) : (
+    <>
+      <SiteNav />
+      <main className="relative z-10 pb-24">
+      {project.cover ? (
+        /* A real screenshot is the first screen. It keeps its own ratio in a
+           framed panel instead of being blown up behind empty space. */
+        <header className="relative isolate pt-[var(--nav-clearance)]">
+          <div className="shell">
+            <Link
+              href="/#work"
+              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-ink-dim transition-colors hover:text-ink"
+            >
+              <span aria-hidden>&larr;</span> Selected work
+            </Link>
+
+            <div className="mt-8 max-w-[46ch] md:mt-10">
+              <p className="eyebrow">{project.category}</p>
+              <h1 className="mt-4 text-[clamp(2.2rem,5.2vw,4.2rem)] leading-[0.98]">
+                {project.name}
+              </h1>
+              <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink-dim">
+                {project.focus}
+              </p>
+            </div>
+
+            <figure className="relative mt-10 md:mt-12">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -inset-10 -z-10 rounded-[40px] opacity-70 blur-2xl"
+                style={{
+                  background: `radial-gradient(60% 60% at 50% 0%, color-mix(in srgb, ${project.accent} 26%, transparent), transparent 72%)`,
+                }}
+              />
+              <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_50px_140px_-70px_rgba(0,0,0,0.95)]">
+                <Image
+                  src={project.cover.src}
+                  alt={project.cover.alt}
+                  width={project.cover.width ?? 1600}
+                  height={project.cover.height ?? 900}
+                  priority
+                  sizes="(max-width: 1240px) 100vw, 1240px"
+                  className="h-auto w-full"
+                />
+              </div>
+              <figcaption className="mt-3 text-[9.5px] uppercase tracking-[0.26em] text-ink-dim/70">
+                Screenshot · {project.name}
+              </figcaption>
+            </figure>
+          </div>
+        </header>
+      ) : (
+        <header className="relative isolate flex min-h-[64svh] flex-col justify-end overflow-hidden border-b border-hairline pb-14 pt-32">
           <div
             aria-hidden
             className="absolute inset-0"
@@ -81,31 +122,29 @@ export default async function CaseStudy({ params }: Params) {
               {project.monogram}
             </div>
           </div>
-        )}
 
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-void via-void/75 to-void/10" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-void via-void/75 to-void/10" />
 
-        <div className="shell relative">
-          <Link
-            href="/#work"
-            className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-ink-dim transition-colors hover:text-ink"
-          >
-            <span aria-hidden>&larr;</span> Selected work
-          </Link>
+          <div className="shell relative">
+            <Link
+              href="/#work"
+              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-ink-dim transition-colors hover:text-ink"
+            >
+              <span aria-hidden>&larr;</span> Selected work
+            </Link>
 
-          <p className="eyebrow mt-8">{project.category}</p>
-          <h1 className="mt-4 max-w-[16ch] text-[clamp(2.2rem,5.2vw,4.2rem)] leading-[0.98]">
-            {project.name}
-          </h1>
-          <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink-dim">{project.focus}</p>
+            <p className="eyebrow mt-8">{project.category}</p>
+            <h1 className="mt-4 max-w-[16ch] text-[clamp(2.2rem,5.2vw,4.2rem)] leading-[0.98]">
+              {project.name}
+            </h1>
+            <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink-dim">{project.focus}</p>
 
-          {!project.cover && (
             <p className="mt-8 text-[9.5px] uppercase tracking-[0.26em] text-ink-dim/60">
               Conceptual artwork
             </p>
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
 
       <div className="shell grid gap-14 pt-16 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-20">
         <article className="max-w-[70ch]">
@@ -226,6 +265,7 @@ export default async function CaseStudy({ params }: Params) {
           </span>
         </Link>
       </div>
-    </main>
+      </main>
+    </>
   );
 }

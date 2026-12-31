@@ -35,6 +35,23 @@ npm run build && npm start
 4. Content — services, case studies and working contact form.
 5. Quality — device, browser, accessibility and performance testing, then launch.
 
+## Contact delivery
+
+The enquiry form posts to a server action (`src/app/contact/actions.ts`). It validates on the server, screens bots with a hidden field and a five-per-ten-minutes limit per address, and only reports success once delivery has actually happened.
+
+Copy `.env.example` to `.env.local` and set **one** channel:
+
+| Variable | Purpose |
+|---|---|
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Emails the enquiry to the studio inbox, with `reply-to` set to the enquirer. Verify the sending domain at Resend first. |
+| `CONTACT_ENDPOINT` | Posts the enquiry as JSON to any webhook (CRM, form service, serverless function). Used when the Resend pair is absent. |
+
+With neither set, enquiries are appended to `.data/enquiries.jsonl` and a warning is logged, so nothing is lost during local work. Set a real channel before launch.
+
+## Project imagery
+
+Screenshots live in `public/work/` and are wired through `cover` in `src/content/projects.ts`, with their intrinsic width and height. The carousel crops them to the card with `object-cover`; the case study renders the same file at its own ratio in a framed panel. A project without a cover falls back to the conceptual artwork and is labelled as such, so a stock image is never passed off as client work.
+
 ## Content rules
 
 Nothing is invented. Missing facts appear as labelled placeholders, never plausible numbers, clients, awards or testimonials. Transformation examples are labelled Concept demonstration. Testimonials stay hidden until real quotes exist.

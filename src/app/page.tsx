@@ -79,24 +79,25 @@ function ContactSection({ section }: { section: (typeof sections)[number] }) {
   );
 }
 
-function WorkSection({ section, index }: { section: (typeof sections)[number]; index: number }) {
-  const flip = index % 2 === 1;
-
+function WorkSection({ section }: { section: (typeof sections)[number] }) {
+  // The portfolio reads left to right like the cards below it. Alternating the
+  // copy here used to push the heading and intro to the right edge, over a
+  // carousel that stays centred, so the section opened misaligned.
   return (
-    <section id={section.id} className="section-shell relative z-10">
+    <section id={section.id} data-layout="flush" className="section-shell relative z-10">
       <div className="shell">
-        <div className={`scrim ${flip ? "scrim-right ml-auto text-right" : ""} max-w-2xl`}>
-          <p className={`eyebrow flex items-center gap-3 ${flip ? "justify-end" : ""}`}>
+        <div className="scrim max-w-2xl">
+          <p className="eyebrow flex items-center gap-3">
             <span aria-hidden className="h-px w-8 bg-hairline" />
             {section.label}
           </p>
           <h2 className="mt-6 text-[clamp(1.85rem,4vw,3rem)] leading-[1.04] tracking-[-0.02em]">
             {section.title}
           </h2>
-          <p className="mt-5 text-[15px] leading-relaxed text-ink-dim">{section.lede}</p>
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-dim">{section.lede}</p>
         </div>
 
-        <div className="mt-12 md:mt-16">
+        <div className="mt-10 md:mt-12">
           <ProjectCarousel />
         </div>
       </div>
@@ -150,7 +151,7 @@ export default function Home() {
 
         {sections.map((section, index) =>
           section.id === "work" ? (
-            <WorkSection key={section.id} section={section} index={index} />
+            <WorkSection key={section.id} section={section} />
           ) : section.id === "contact" ? (
             <ContactSection key={section.id} section={section} />
           ) : (
