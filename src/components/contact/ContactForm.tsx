@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { submitEnquiry, type EnquiryState } from "@/app/contact/actions";
+import { submitEnquiry, type EnquiryState } from "@/app/(frontend)/contact/actions";
 import { contactLinks } from "@/content/site";
 
 const services = [
