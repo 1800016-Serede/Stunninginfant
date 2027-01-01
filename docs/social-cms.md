@@ -47,3 +47,23 @@ Transport is done. Next is the content store with roles, then the composer and p
 - **Composer.** Caption, networks, optional per-network captions (each checked against its own limit), a Nairobi-time schedule field, and media either by upload or by URL. The shared caption only has to fit the networks that did not write their own.
 - **Media uploads.** Stored in `social_media` (bytea) and served from `/api/social/media/<uuid>/<name>.<ext>` with an immutable cache header. Images up to 8 MB (JPEG, PNG, WebP, GIF), MP4 up to 25 MB. The extension is kept because some networks look at it. Uploads need `DATABASE_URL`; set `NEXT_PUBLIC_SITE_URL` so the URL the networks fetch is the public origin.
 - **Queue.** Each row shows its state (Scheduled, Retrying, Partly sent, Sent, Failed), the time in EAT, the networks and any per-network errors. A row that has not sent anything can be edited (same rules as a new post, which also clears previous failures) or cancelled. The edit and cancel statements re-check the lease and the sent status in SQL, so a race with the worker loses rather than half-applying.
+
+## The dashboard
+
+`/admin/social` is the overview and its own layout: a rail (Overview, Queue, Channels, Insights, Setup) with a bar carrying search, a 7/30/90 day range, CSV export and New post.
+
+- **Counted, not estimated.** Published, delivery rate, scheduled and failed come from `social_posts` over the chosen period; the activity chart, the funnel (queued → attempted → published somewhere → published everywhere) and the share-by-network donut are all drawn from the same rows.
+- **Audience numbers** come from `social_insights`: one row per network per day written by `GET /api/social/insights/run` (daily 02:00 UTC, `CRON_SECRET`) or the Collect now button. Each network's read API needs more than the publishing scope (page insights, `instagram_manage_insights`, `threads_manage_insights`, `r_organization_admin`, a paid X tier). A refusal is shown with the network's own message and the row keeps its nulls; nothing is filled in with a guess.
+- **Insights panel** is derived from real state only: token expiry, failed deliveries, an empty queue, no connected accounts, the busiest weekday in your own history, and a note when audience snapshots have not been collected yet.
+- **Search** on the queue matches captions, per-network overrides, network names, states and the networks' error text. **Export** (`/api/social/export?days=`) is a CSV behind the desk cookie.
+
+## Analytics pages
+
+A second rail group, **Analytics**, holds four pages, each honest about its source:
+
+- **Audience** (`/admin/social/audience`): followers, net growth, reach and a followers-over-time line per network, all from `social_insights`. A missing number stays a dash; a network that reports no reach is named, not estimated.
+- **Engagement** (`/admin/social/engagement`): engagements, engagement rate (engagements ÷ reach), the most engaged network and a per-day line per network. Per-post engagement is not pulled yet and the page says so.
+- **Best Times** (`/admin/social/best-times`): a weekday × hour heatmap (Nairobi time) of when sent posts actually went out, plus busiest day and hour. It is publishing rhythm, not audience activity; the page states that.
+- **Hashtags** (`/admin/social/hashtags`): tags parsed from sent captions and per-network overrides (case-insensitive), with counts, networks and last use. Performance per tag needs per-hashtag metrics the networks no longer expose.
+
+All four respect the top bar's 7/30/90 day range and share the desk's empty states: no database, table missing, or no snapshots collected yet.

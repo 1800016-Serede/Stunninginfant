@@ -36,3 +36,17 @@ create table if not exists social_media (
   size       integer not null,
   created_at timestamptz not null default now()
 );
+
+-- One row per network per day, written by /api/social/insights/run.
+-- Nulls mean the network did not return that number (scope missing, or the
+-- metric does not exist there); they are never filled with estimates.
+create table if not exists social_insights (
+  network      text not null,
+  day          date not null,
+  followers    integer,
+  reach        integer,
+  engagements  integer,
+  posts        integer,
+  captured_at  timestamptz not null default now(),
+  primary key (network, day)
+);
