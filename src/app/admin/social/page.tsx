@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { dbConfigured, listChannels } from "@/lib/social/store";
 import { listPosts } from "@/lib/social/posts";
 import Composer from "./composer";
+import Queue from "./queue";
+import { signOut } from "./login/actions";
 import { label, type Network } from "@/lib/social/types";
 
 export const metadata = {
@@ -76,30 +78,7 @@ async function Channels({
 async function Scheduled() {
   await connection();
   const posts = await listPosts();
-
-  if (!posts.length) {
-    return (
-      <p className="mt-6 text-[13px] text-ink-dim">
-        Nothing queued yet. The worker claims whatever is due every five minutes.
-      </p>
-    );
-  }
-
-  return (
-    <ul className="mt-6 grid gap-3">
-      {posts.map((post) => (
-        <li key={post.id} className="rounded-2xl border border-hairline px-5 py-4">
-          <p className="text-[14px] leading-relaxed">
-            {post.caption.length > 140 ? post.caption.slice(0, 140) + "..." : post.caption}
-          </p>
-          <p className="mt-2 text-[12px] text-ink-dim">
-            {post.targets.map((target) => label[target as Network] ?? target).join(" / ")} -{" "}
-            {new Date(post.scheduledAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
+  return <Queue posts={posts} />;
 }
 
 export default function SocialPage({
@@ -109,10 +88,22 @@ export default function SocialPage({
 }) {
   return (
     <main className="shell min-h-[100svh] py-16">
-      <p className="eyebrow">Studio · Social</p>
-      <h1 className="mt-5 text-[clamp(1.9rem,4vw,2.9rem)] leading-[1.05] tracking-[-0.02em]">
-        Connect the accounts you publish to.
-      </h1>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="eyebrow">Studio · Social</p>
+          <h1 className="mt-5 text-[clamp(1.9rem,4vw,2.9rem)] leading-[1.05] tracking-[-0.02em]">
+            Connect the accounts you publish to.
+          </h1>
+        </div>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="rounded-full border border-hairline px-4 py-2 text-[12px] uppercase tracking-[0.16em] text-ink-dim transition-colors hover:border-ink/40 hover:text-ink"
+          >
+            Lock
+          </button>
+        </form>
+      </div>
 
       <Suspense fallback={<p className="mt-10 text-[13px] text-ink-dim">Reading accounts…</p>}>
         <Channels searchParams={searchParams} />

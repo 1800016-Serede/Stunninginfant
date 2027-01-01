@@ -1,35 +1,22 @@
 import { decryptToken, encryptToken } from "./crypto";
-import { Pool } from "pg";
+import { db, dbConfigured } from "./db";
 import type { Channel, Network } from "./types";
 
 /**
  * Channel tokens in Postgres. The three functions the routes call keep their
  * names from the JSON version, so nothing above this file had to change.
  *
- * Tokens are stored in clear text. Encrypting them is a column change and a
- * small wrapper once the rest of this is settled.
+ * Tokens are encrypted at rest when SOCIAL_TOKEN_KEY is set; plaintext rows
+ * written before the key existed still read and are re-encrypted on next upsert.
  */
+
+export { dbConfigured };
 
 export type StoredChannel = Channel & {
   name: string;
   connectedAt: string;
   expiresAt: string | null;
 };
-
-let pool: Pool | undefined;
-
-export function dbConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
-}
-
-function db(): Pool {
-  if (!pool) {
-    const connectionString = process.env.DATABASE_URL?.trim();
-    if (!connectionString) throw new Error("DATABASE_URL is not set");
-    pool = new Pool({ connectionString, max: 3 });
-  }
-  return pool;
-}
 
 type Row = {
   network: string;

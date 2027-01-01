@@ -25,3 +25,14 @@ create table if not exists social_posts (
 create index if not exists social_posts_due
   on social_posts (scheduled_at)
   where lease_until is null;
+
+-- Uploaded media. Served back from /api/social/media/<id>/<name>.<ext> so the
+-- networks can fetch it without a cookie; ids are random and immutable.
+create table if not exists social_media (
+  id         uuid primary key default gen_random_uuid(),
+  mime       text not null,
+  name       text not null,
+  bytes      bytea not null,
+  size       integer not null,
+  created_at timestamptz not null default now()
+);
