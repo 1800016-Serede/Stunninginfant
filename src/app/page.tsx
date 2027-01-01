@@ -97,7 +97,7 @@ function WorkSection({ section }: { section: (typeof sections)[number] }) {
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-dim">{section.lede}</p>
         </div>
 
-        <div className="mt-10 md:mt-12">
+        <div className="mt-6 md:mt-8">
           <ProjectCarousel />
         </div>
       </div>
@@ -111,8 +111,8 @@ export default function Home() {
       <JourneyLayer />
       <SiteNav />
       <main className="relative z-10">
-        <section id="top" className="relative min-h-[100svh] overflow-hidden">
-          <div className="shell flex min-h-[100svh] flex-col justify-center pt-32 pb-28">
+        <section id="top" className="relative min-h-[90svh] overflow-hidden">
+          <div className="shell flex min-h-[90svh] flex-col justify-center pt-28 pb-20">
             <div className="scrim max-w-3xl">
               <p className="eyebrow flex items-center gap-3">
                 <span aria-hidden className="h-px w-8 bg-hairline" />
