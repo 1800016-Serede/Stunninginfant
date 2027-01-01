@@ -1,3 +1,4 @@
+import { decryptToken, encryptToken } from "./crypto";
 import { Pool } from "pg";
 import type { Channel, Network } from "./types";
 
@@ -16,6 +17,10 @@ export type StoredChannel = Channel & {
 };
 
 let pool: Pool | undefined;
+
+export function dbConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
 
 function db(): Pool {
   if (!pool) {
@@ -41,12 +46,13 @@ const toChannel = (row: Row): StoredChannel => ({
   accountId: row.account_id,
   pageId: row.page_id,
   name: row.name,
-  accessToken: row.access_token,
+  accessToken: decryptToken(row.access_token),
   connectedAt: row.connected_at.toISOString(),
   expiresAt: row.expires_at ? row.expires_at.toISOString() : null,
 });
 
 export async function listChannels(): Promise<StoredChannel[]> {
+  if (!dbConfigured()) return [];
   const { rows } = await db().query<Row>(
     "select * from social_channels order by network, name",
   );
@@ -54,6 +60,7 @@ export async function listChannels(): Promise<StoredChannel[]> {
 }
 
 export async function getChannel(network: Network): Promise<StoredChannel | null> {
+  if (!dbConfigured()) return null;
   const { rows } = await db().query<Row>(
     `select * from social_channels
       where network = $1
@@ -80,7 +87,7 @@ export async function upsertChannel(channel: StoredChannel): Promise<void> {
       channel.accountId,
       channel.pageId ?? null,
       channel.name,
-      channel.accessToken,
+      encryptToken(channel.accessToken),
       channel.connectedAt,
       channel.expiresAt ?? null,
     ],
