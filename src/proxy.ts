@@ -8,8 +8,10 @@ import { ADMIN_COOKIE, adminConfigured, verifySession } from "@/lib/social/auth"
  * - /api/social/meta/*     OAuth start + callback (same browser holds the cookie)
  * - /api/social/threads/*  same
  *
- * Not here on purpose: /api/social/run carries its own CRON_SECRET, and
- * /api/social/media/* has to stay public because the networks fetch from it.
+ * /api/social/export is here because it reads the queue for the desk.
+ * Not here on purpose: /api/social/run and /api/social/insights/run carry
+ * their own CRON_SECRET, and /api/social/media/* has to stay public because
+ * the networks fetch from it.
  */
 
 const PUBLIC_PATHS = ["/admin/social/login"];
@@ -47,5 +49,6 @@ export const config = {
     "/admin/social/:path*",
     "/api/social/meta/:path*",
     "/api/social/threads/:path*",
+    "/api/social/export",
   ],
 };
