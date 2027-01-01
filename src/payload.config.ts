@@ -4,8 +4,12 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 
+import { Enquiries } from "./cms/collections/Enquiries";
 import { Media } from "./cms/collections/Media";
+import { Projects } from "./cms/collections/Projects";
 import { Users } from "./cms/collections/Users";
+import { HomePage } from "./cms/globals/HomePage";
+import { SiteSettings } from "./cms/globals/SiteSettings";
 
 const projectRoot = process.cwd();
 const srcDir = path.resolve(projectRoot, "src");
@@ -22,7 +26,8 @@ export default buildConfig({
     importMap: { baseDir: srcDir },
     meta: { titleSuffix: " · Stunning Infant" },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Projects, Enquiries],
+  globals: [SiteSettings, HomePage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? "",
   typescript: { outputFile: path.resolve(srcDir, "payload-types.ts") },

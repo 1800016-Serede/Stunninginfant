@@ -25,7 +25,10 @@ export const Media: CollectionConfig = {
       { name: "thumb", width: 480 },
       { name: "card", width: 960 },
       { name: "wide", width: 1600 },
+      // The only intentional crop: the about portrait slot is 4:5.
+      { name: "portrait", width: 800, height: 1000, position: "centre" },
     ],
+    focalPoint: true,
     adminThumbnail: "thumb",
   },
   fields: [

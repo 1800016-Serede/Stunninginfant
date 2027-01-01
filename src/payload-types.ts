@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    projects: Project;
+    enquiries: Enquiry;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +80,8 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +91,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    'home-page': HomePage;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -192,7 +202,112 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
+    portrait?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
   };
+}
+/**
+ * Cards in the portfolio carousel and the case studies behind them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * Leave empty to build it from the name. Existing URLs depend on this.
+   */
+  slug?: string | null;
+  category: string;
+  /**
+   * One or two sentences under the title.
+   */
+  focus: string;
+  filters?: ('Software and Web' | 'Marketing and Branding' | 'Digital Strategy' | 'Business Operations')[] | null;
+  projectStatus: 'live' | 'in development' | 'concept' | 'to confirm';
+  featured?: boolean | null;
+  /**
+   * Leave empty if it is not established. Nothing renders.
+   */
+  year?: string | null;
+  role?: string | null;
+  /**
+   * Shown on the card while no screenshot is uploaded.
+   */
+  monogram?: string | null;
+  accent?: ('violet' | 'cyan' | 'ink') | null;
+  /**
+   * The real screenshot. Kept at its own ratio on the case study.
+   */
+  cover?: (number | null) | Media;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  overview?: string | null;
+  challenge?: string | null;
+  strategy?: string | null;
+  solution?: string | null;
+  contribution?: string | null;
+  technologies?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  results?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Live link, if there is one.
+   */
+  url?: string | null;
+  urlLabel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Every message from the contact form, saved before it is emailed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  name: string;
+  email: string;
+  organisation?: string | null;
+  service?: string | null;
+  details: string;
+  status: 'new' | 'replied' | 'closed';
+  /**
+   * Stored first, emailed second. A failure here never loses the message.
+   */
+  delivery?: ('pending' | 'emailed' | 'failed') | null;
+  deliveryError?: string | null;
+  source?: string | null;
+  /**
+   * Coarse address fingerprint, not the raw IP.
+   */
+  receivedFrom?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -225,6 +340,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -344,7 +467,84 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
+        portrait?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  category?: T;
+  focus?: T;
+  filters?: T;
+  projectStatus?: T;
+  featured?: T;
+  year?: T;
+  role?: T;
+  monogram?: T;
+  accent?: T;
+  cover?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  overview?: T;
+  challenge?: T;
+  strategy?: T;
+  solution?: T;
+  contribution?: T;
+  technologies?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  results?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  url?: T;
+  urlLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  organisation?: T;
+  service?: T;
+  details?: T;
+  status?: T;
+  delivery?: T;
+  deliveryError?: T;
+  source?: T;
+  receivedFrom?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -385,6 +585,382 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  ownerName: string;
+  /**
+   * Shown beside the location in the hero.
+   */
+  role?: string | null;
+  location?: string | null;
+  tagline?: string | null;
+  positioning?: string | null;
+  /**
+   * Optional. The monogram stands in when this is empty.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Fallback mark in the navigation.
+   */
+  monogram?: string | null;
+  nav?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  email?: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  linkedin?: string | null;
+  socials?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerNote?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  seoImage?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  /**
+   * Up to three lines. The last one takes the accent colour.
+   */
+  heroHeading?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  heroSupport?: string | null;
+  heroPrimary?: {
+    label?: string | null;
+    href?: string | null;
+  };
+  heroSecondary?: {
+    label?: string | null;
+    href?: string | null;
+  };
+  /**
+   * Drag to reorder. Switch off to hide.
+   */
+  sections?:
+    | {
+        key: 'transformation' | 'about' | 'services' | 'work' | 'experience' | 'lab' | 'credibility' | 'contact';
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  transformationLabel?: string | null;
+  transformationTitle?: string | null;
+  transformationLede?: string | null;
+  /**
+   * Printed on each comparison, for example Concept demonstration.
+   */
+  conceptLabel?: string | null;
+  comparisons?:
+    | {
+        title: string;
+        summary?: string | null;
+        before?: {
+          label?: string | null;
+          image?: (number | null) | Media;
+          note?: string | null;
+        };
+        after?: {
+          label?: string | null;
+          image?: (number | null) | Media;
+          note?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  aboutLabel?: string | null;
+  aboutTitle?: string | null;
+  aboutLede?: string | null;
+  aboutBio?: string | null;
+  portrait?: (number | null) | Media;
+  /**
+   * PDF or document. Linked as a download when present.
+   */
+  cv?: (number | null) | Media;
+  servicesLabel?: string | null;
+  servicesTitle?: string | null;
+  servicesLede?: string | null;
+  divisions?:
+    | {
+        name: string;
+        blurb?: string | null;
+        items?:
+          | {
+              title: string;
+              detail?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  workLabel?: string | null;
+  workTitle?: string | null;
+  workLede?: string | null;
+  experienceLabel?: string | null;
+  experienceTitle?: string | null;
+  experienceLede?: string | null;
+  milestones?:
+    | {
+        period: string;
+        title: string;
+        organisation?: string | null;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  labLabel?: string | null;
+  labTitle?: string | null;
+  labLede?: string | null;
+  labItems?:
+    | {
+        title: string;
+        stage: 'idea' | 'prototype' | 'live';
+        detail?: string | null;
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  credibilityLabel?: string | null;
+  credibilityTitle?: string | null;
+  credibilityLede?: string | null;
+  /**
+   * Only ones marked approved are published.
+   */
+  testimonials?:
+    | {
+        quote: string;
+        attribution?: string | null;
+        role?: string | null;
+        approved?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  partners?:
+    | {
+        name: string;
+        logo?: (number | null) | Media;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  certifications?:
+    | {
+        name: string;
+        issuer?: string | null;
+        year?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  contactLabel?: string | null;
+  contactTitle?: string | null;
+  contactLede?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  ownerName?: T;
+  role?: T;
+  location?: T;
+  tagline?: T;
+  positioning?: T;
+  logo?: T;
+  monogram?: T;
+  nav?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  email?: T;
+  phone?: T;
+  whatsapp?: T;
+  linkedin?: T;
+  socials?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  footerNote?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  seoImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  heroHeading?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  heroSupport?: T;
+  heroPrimary?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  heroSecondary?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  sections?:
+    | T
+    | {
+        key?: T;
+        enabled?: T;
+        id?: T;
+      };
+  transformationLabel?: T;
+  transformationTitle?: T;
+  transformationLede?: T;
+  conceptLabel?: T;
+  comparisons?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        before?:
+          | T
+          | {
+              label?: T;
+              image?: T;
+              note?: T;
+            };
+        after?:
+          | T
+          | {
+              label?: T;
+              image?: T;
+              note?: T;
+            };
+        id?: T;
+      };
+  aboutLabel?: T;
+  aboutTitle?: T;
+  aboutLede?: T;
+  aboutBio?: T;
+  portrait?: T;
+  cv?: T;
+  servicesLabel?: T;
+  servicesTitle?: T;
+  servicesLede?: T;
+  divisions?:
+    | T
+    | {
+        name?: T;
+        blurb?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              detail?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  workLabel?: T;
+  workTitle?: T;
+  workLede?: T;
+  experienceLabel?: T;
+  experienceTitle?: T;
+  experienceLede?: T;
+  milestones?:
+    | T
+    | {
+        period?: T;
+        title?: T;
+        organisation?: T;
+        detail?: T;
+        id?: T;
+      };
+  labLabel?: T;
+  labTitle?: T;
+  labLede?: T;
+  labItems?:
+    | T
+    | {
+        title?: T;
+        stage?: T;
+        detail?: T;
+        link?: T;
+        id?: T;
+      };
+  credibilityLabel?: T;
+  credibilityTitle?: T;
+  credibilityLede?: T;
+  testimonials?:
+    | T
+    | {
+        quote?: T;
+        attribution?: T;
+        role?: T;
+        approved?: T;
+        id?: T;
+      };
+  partners?:
+    | T
+    | {
+        name?: T;
+        logo?: T;
+        url?: T;
+        id?: T;
+      };
+  certifications?:
+    | T
+    | {
+        name?: T;
+        issuer?: T;
+        year?: T;
+        id?: T;
+      };
+  contactLabel?: T;
+  contactTitle?: T;
+  contactLede?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
