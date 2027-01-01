@@ -54,6 +54,10 @@ async function Channels({
                 <a href="/api/social/meta/start" className="btn btn-ghost">
                   {connected.length ? "Reconnect" : "Connect"}
                 </a>
+              ) : network === "threads" ? (
+                <a href="/api/social/threads/start" className="btn btn-ghost">
+                  {connected.length ? "Reconnect" : "Connect"}
+                </a>
               ) : (
                 <span className="text-[12px] uppercase tracking-[0.16em] text-ink-dim">
                   Needs its app
@@ -84,9 +88,9 @@ export default function SocialPage({
       </Suspense>
 
       <p className="mt-10 max-w-xl text-[13px] leading-relaxed text-ink-dim">
-        Threads rides on the same Meta token, so it appears once the Threads use
-        case is added to the app. LinkedIn and X each need their own developer
-        app before they can be authorised.{" "}
+        Threads has its own authorisation now, so it connects separately and
+        keeps a 60 day token that the worker refreshes. LinkedIn and X each need
+        their own developer app before they can be authorised.{" "}
         <Link href="/" className="underline">
           Back to the site
         </Link>

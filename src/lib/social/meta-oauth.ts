@@ -13,10 +13,10 @@ export const META_SCOPES = {
   threads: ["threads_basic", "threads_content_publish"],
 } as const;
 
+// Threads authorises on its own dialog now, so it is deliberately absent here.
 export const ALL_META_SCOPES = [
   ...META_SCOPES.pages,
   ...META_SCOPES.instagram,
-  ...META_SCOPES.threads,
 ];
 
 export function redirectUri(): string {

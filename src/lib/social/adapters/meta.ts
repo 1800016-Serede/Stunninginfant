@@ -1,6 +1,7 @@
 import { truncate, type Channel, type Post, type RequestSpec } from "../types";
 
 const GRAPH = "https://graph.facebook.com/v23.0";
+const THREADS_GRAPH = "https://graph.threads.net/v1.0";
 
 /**
  * Facebook Pages and Instagram differ in one important way: a Page post can
@@ -84,7 +85,7 @@ export function threadsContainerRequest(channel: Channel, post: Post): RequestSp
   }
 
   return {
-    url: `${GRAPH}/${channel.accountId}/threads`,
+    url: `${THREADS_GRAPH}/${channel.accountId}/threads`,
     method: "POST",
     headers: { "content-type": "application/json" },
     body,
@@ -93,7 +94,7 @@ export function threadsContainerRequest(channel: Channel, post: Post): RequestSp
 
 export function threadsPublishRequest(channel: Channel, creationId: string): RequestSpec {
   return {
-    url: `${GRAPH}/${channel.accountId}/threads_publish`,
+    url: `${THREADS_GRAPH}/${channel.accountId}/threads_publish`,
     method: "POST",
     headers: { "content-type": "application/json" },
     body: { access_token: channel.accessToken, creation_id: creationId },

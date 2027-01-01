@@ -24,9 +24,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const { token, expiresIn } = await exchangeCode(code);
+    // Both tokens below are minted from the long-lived user token, so they do
+    // not expire. Stamping them with the 60 day figure was simply wrong.
+    const { token } = await exchangeCode(code);
     const pages = await listPages(token);
-    const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
     const connectedAt = new Date().toISOString();
 
     for (const page of pages) {
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
         name: page.name,
         accessToken: page.accessToken,
         connectedAt,
-        expiresAt,
+        expiresAt: null,
       });
 
       if (page.instagram) {
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
           name: `@${page.instagram.username ?? page.name}`,
           accessToken: page.accessToken,
           connectedAt,
-          expiresAt,
+          expiresAt: null,
         });
       }
     }

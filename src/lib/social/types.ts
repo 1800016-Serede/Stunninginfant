@@ -24,7 +24,7 @@ export type Channel = {
   accountId: string;
   accessToken: string;
   /** Facebook only: the Page the post belongs to. */
-  pageId?: string;
+  pageId?: string | null;
 };
 
 export type PublishOk = { ok: true; remoteId: string; url?: string };
