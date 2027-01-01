@@ -32,7 +32,7 @@ const GROUPS: Array<{
       { key: "LINKEDIN_CLIENT_ID", why: "Client id of the LinkedIn app that owns Share on LinkedIn." },
       { key: "LINKEDIN_CLIENT_SECRET", why: "Client secret, exchanged for the 60 day token at callback time." },
       { key: "LINKEDIN_REDIRECT_URI", why: "Defaults to <site>/api/social/linkedin/callback. Must match the app's Auth tab exactly." },
-      { key: "LINKEDIN_SCOPES", why: "Optional. Defaults to openid profile w_member_social (Share app). For the Community Management app set w_organization_social r_organization_admin r_organization_social." },
+      { key: "LINKEDIN_SCOPES", why: "Optional. Defaults to openid profile w_member_social (Share app). For the Community Management app set r_basicprofile r_organization_followers r_organization_social rw_organization_admin w_member_social w_organization_social. The *_feed permissions only cover comments and reactions, not posting." },
     ],
   },
   {
