@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { SectionShell } from "@/content/site";
-import { getContactDestinations, getEnquiryOptions, getShowcase, getSiteContent } from "@/lib/cms/content";
+import { hero, sections, site } from "@/content/site";
 import JourneyLayer from "@/components/journey/JourneyLayer";
 import SiteNav from "@/components/nav/SiteNav";
 import ContactForm from "@/components/contact/ContactForm";
@@ -50,26 +49,16 @@ function Section({
             {title}
           </h2>
           <p className="mt-5 text-[15px] leading-relaxed text-ink-dim">{lede}</p>
-          {pending ? (
-            <p className="mt-6 text-[11px] uppercase tracking-[0.18em] text-ink-dim/80">
-              Placeholder · {pending}
-            </p>
-          ) : null}
+          <p className="mt-6 text-[11px] uppercase tracking-[0.18em] text-ink-dim/80">
+            Placeholder · {pending}
+          </p>
         </div>
       </div>
     </section>
   );
 }
 
-function ContactSection({
-  section,
-  services,
-  contactLinks,
-}: {
-  section: SectionShell;
-  services: string[];
-  contactLinks: { email: string | null; whatsapp: string | null; linkedin: string | null };
-}) {
+function ContactSection({ section }: { section: (typeof sections)[number] }) {
   return (
     <section id={section.id} className="section-shell relative z-10">
       <div className="shell">
@@ -84,19 +73,13 @@ function ContactSection({
           <p className="mt-5 text-[15px] leading-relaxed text-ink-dim">{section.lede}</p>
         </div>
 
-        <ContactForm services={services} contactLinks={contactLinks} />
+        <ContactForm />
       </div>
     </section>
   );
 }
 
-function WorkSection({
-  section,
-  projects,
-}: {
-  section: SectionShell;
-  projects: import("@/content/projects").ShowcaseProject[];
-}) {
+function WorkSection({ section }: { section: (typeof sections)[number] }) {
   // The portfolio reads left to right like the cards below it. Alternating the
   // copy here used to push the heading and intro to the right edge, over a
   // carousel that stays centred, so the section opened misaligned.
@@ -115,25 +98,18 @@ function WorkSection({
         </div>
 
         <div className="mt-10 md:mt-12">
-          <ProjectCarousel projects={projects} />
+          <ProjectCarousel />
         </div>
       </div>
     </section>
   );
 }
 
-export default async function Home() {
-  const [{ site, nav, hero, sections }, projects, contactLinks, options] = await Promise.all([
-    getSiteContent(),
-    getShowcase(),
-    getContactDestinations(),
-    getEnquiryOptions(),
-  ]);
-
+export default function Home() {
   return (
     <>
       <JourneyLayer />
-      <SiteNav nav={nav} site={site} />
+      <SiteNav />
       <main className="relative z-10">
         <section id="top" className="relative min-h-[100svh] overflow-hidden">
           <div className="shell flex min-h-[100svh] flex-col justify-center pt-32 pb-28">
@@ -144,15 +120,11 @@ export default async function Home() {
               </p>
 
               <h1 className="mt-7 text-[clamp(2.9rem,7.4vw,5.6rem)] leading-[0.94]">
-                {hero.heading.map((line, index) => (
-                  <span key={`${line}-${index}`} className="block">
-                    {index === hero.heading.length - 1 ? (
-                      <span className="text-violet">{line}</span>
-                    ) : (
-                      line
-                    )}
-                  </span>
-                ))}
+                {hero.heading[0]}
+                <br />
+                {hero.heading[1]}
+                <br />
+                <span className="text-violet">{hero.heading[2]}</span>
               </h1>
 
               <p className="mt-8 max-w-xl text-[17px] leading-relaxed text-ink-dim md:text-lg">
@@ -179,14 +151,9 @@ export default async function Home() {
 
         {sections.map((section, index) =>
           section.id === "work" ? (
-            <WorkSection key={section.id} section={section} projects={projects} />
+            <WorkSection key={section.id} section={section} />
           ) : section.id === "contact" ? (
-            <ContactSection
-              key={section.id}
-              section={section}
-              services={options}
-              contactLinks={contactLinks}
-            />
+            <ContactSection key={section.id} section={section} />
           ) : (
             <Section
               key={section.id}

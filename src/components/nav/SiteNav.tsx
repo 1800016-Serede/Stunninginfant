@@ -3,19 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { nav as navFallback, site as siteFallback } from "@/content/site";
+import { nav, site } from "@/content/site";
 
-const sectionIds = navFallback
+const sectionIds = nav
   .map((item) => item.href.split("#")[1])
   .filter((id): id is string => Boolean(id));
 
-export default function SiteNav({
-  nav = navFallback,
-  site = siteFallback,
-}: {
-  nav?: { label: string; href: string }[];
-  site?: { name: string; role?: string; location?: string };
-} = {}) {
+export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");

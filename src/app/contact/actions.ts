@@ -10,9 +10,13 @@ export type EnquiryState = {
   errors: Record<string, string>;
 };
 
-// Validated against the list the dashboard publishes, so a new option added in
-// the admin is accepted immediately and an unknown one is still rejected.
-import { getEnquiryOptions } from "@/lib/cms/content";
+const SERVICES = [
+  "Website design and development",
+  "Software or platform build",
+  "Digital strategy",
+  "Brand and digital presence",
+  "Something else",
+];
 
 /** Field ceilings. Anything longer is a payload, not an enquiry. */
 const MAX = { name: 80, email: 160, organisation: 120, details: 4000 };
@@ -156,8 +160,7 @@ export async function submitEnquiry(
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     errors.email = "A valid email address is needed to reply.";
   }
-  const allowed = await getEnquiryOptions();
-  if (!allowed.includes(service)) errors.service = "Choose the service that fits best.";
+  if (!SERVICES.includes(service)) errors.service = "Choose the service that fits best.";
   if (details.length < 10) {
     errors.details = "A sentence or two about the project helps me reply properly.";
   }
