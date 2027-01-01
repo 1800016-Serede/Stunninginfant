@@ -88,8 +88,10 @@ export default function SetupPage() {
               <code className="text-ink">db/schema.sql</code> creates social_channels, social_posts, social_media and social_insights.
             </li>
             <li>
-              <code className="text-ink">vercel.json</code> runs <code className="text-ink">/api/social/run</code> every five minutes and{" "}
-              <code className="text-ink">/api/social/insights/run</code> once a day.
+              <code className="text-ink">vercel.json</code> runs <code className="text-ink">/api/social/insights/run</code> once a day.
+              Vercel Hobby only allows daily crons, so <code className="text-ink">/api/social/run</code> is ticked every five minutes by the
+              GitHub Actions workflow <code className="text-ink">.github/workflows/social-publish.yml</code>, which needs the same{" "}
+              <code className="text-ink">CRON_SECRET</code> saved as a repository secret.
             </li>
           </ul>
         </Card>
