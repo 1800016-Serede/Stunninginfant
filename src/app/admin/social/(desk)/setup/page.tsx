@@ -27,12 +27,12 @@ const GROUPS: Array<{
   },
   {
     title: "LinkedIn",
-    note: "Share on LinkedIn covers a personal profile. A company page and the audience numbers need the Community Management API approved on the same app.",
+    note: "Share on LinkedIn covers a personal profile. A company page and the audience numbers need the Community Management API, which LinkedIn grants only to an app that carries no other product: create a second app for it, put its client id and secret here, and set LINKEDIN_SCOPES.",
     items: [
       { key: "LINKEDIN_CLIENT_ID", why: "Client id of the LinkedIn app that owns Share on LinkedIn." },
       { key: "LINKEDIN_CLIENT_SECRET", why: "Client secret, exchanged for the 60 day token at callback time." },
       { key: "LINKEDIN_REDIRECT_URI", why: "Defaults to <site>/api/social/linkedin/callback. Must match the app's Auth tab exactly." },
-      { key: "LINKEDIN_SCOPES", why: "Optional. Defaults to openid profile w_member_social; add w_organization_social r_organization_admin r_organization_social once approved." },
+      { key: "LINKEDIN_SCOPES", why: "Optional. Defaults to openid profile w_member_social (Share app). For the Community Management app set w_organization_social r_organization_admin r_organization_social." },
     ],
   },
   {

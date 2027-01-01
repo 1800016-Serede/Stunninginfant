@@ -5,6 +5,11 @@
  * personal profile); a company page and the audience numbers need the
  * Community Management API and its w_organization_social, r_organization_admin
  * and r_organization_social scopes, which go in LINKEDIN_SCOPES once approved.
+ *
+ * LinkedIn refuses to put Community Management API on an app that carries any
+ * other product, so the page setup is a second, dedicated app. That token may
+ * not answer /v2/userinfo at all, which is why identity is optional here and
+ * the organisation is found from the token's own role ACLs instead.
  */
 
 const AUTHORIZE = "https://www.linkedin.com/oauth/v2/authorization";
@@ -119,6 +124,18 @@ export async function linkedinIdentity(token: string): Promise<LinkedinIdentity>
     [json.given_name, json.family_name].filter(Boolean).join(" ").trim() ||
     "LinkedIn profile";
   return { sub: json.sub, name };
+}
+
+/**
+ * The member behind the token, or null when the app has no sign-in product
+ * (a Community Management API only app). Not an error: the page is the channel.
+ */
+export async function linkedinIdentityOrNull(token: string): Promise<LinkedinIdentity | null> {
+  try {
+    return await linkedinIdentity(token);
+  } catch {
+    return null;
+  }
 }
 
 export type LinkedinOrganization = { id: string; name: string };

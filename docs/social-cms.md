@@ -77,3 +77,14 @@ All four respect the top bar's 7/30/90 day range and share the desk's empty stat
 - One LinkedIn channel is kept at a time (`keepOnlyChannel`), because the desk targets one channel per network. Reconnecting replaces it.
 - Tokens last 60 days; the Channels page shows the countdown. A refresh token is stored only if LinkedIn returns one (not used yet).
 - Text and link posts go straight to `/rest/posts`. An image is three steps: `initializeUpload`, PUT the bytes (fetched from the post's public media URL), then the post with `content.media.id`. Video is refused rather than half-published. The post urn is read from the `x-restli-id` response header.
+
+### Two LinkedIn apps, because LinkedIn insists
+
+LinkedIn only grants the **Community Management API** to an application that carries no other product ("This API product requires that it be the only product on the application"). Requesting it on the app that already has Share on LinkedIn is refused with exactly that message. So the full setup is two apps:
+
+1. **Share on LinkedIn app** (already created): personal profile posting. Default scopes `openid profile w_member_social`.
+2. **Community Management API app** (new, nothing else on it): company page posting and the LinkedIn insights. Point `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` at this app and set `LINKEDIN_SCOPES="w_organization_social r_organization_admin r_organization_social"`.
+
+For the second app: create it under the same company (Stunning Infant), verify it against the Stunning Infant LinkedIn Page (you must be a page admin), request only Community Management API, and add `<site>/api/social/linkedin/callback` to its Auth tab. While it is on Development Tier it works for the app's admins and the page's admins; LinkedIn's review unlocks it for everyone.
+
+The callback does not depend on `userinfo` any more: a Community-only token may refuse it, so the member profile is optional and the organisation is found from the token's own role ACLs (`organizationalEntityAcls?q=roleAssignee&role=ADMINISTRATOR`). With no page and no profile the callback says so instead of storing a broken channel.
