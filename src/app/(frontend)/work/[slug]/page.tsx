@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { bySlug, nextProject, showcase } from "@/content/projects";
+import { getNextProject, getProject, getShowcase } from "@/lib/cms/content";
 import SiteNav from "@/components/nav/SiteNav";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return showcase.map((project) => ({ slug: project.slug }));
+export async function generateStaticParams() {
+  const projects = await getShowcase();
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const project = bySlug(slug);
+  const project = await getProject(slug);
   if (!project) return { title: "Case study" };
   return {
     title: project.name,
@@ -36,10 +37,10 @@ function Chapter({ index, label, body }: { index: string; label: string; body: s
 
 export default async function CaseStudy({ params }: Params) {
   const { slug } = await params;
-  const project = bySlug(slug);
+  const project = await getProject(slug);
   if (!project) notFound();
 
-  const next = nextProject(slug);
+  const next = (await getNextProject(slug)) ?? project;
 
   // Only chapters with real copy render, so the page never shows a blank
   // section or a development note.

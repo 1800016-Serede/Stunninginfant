@@ -76,9 +76,10 @@ export const Projects: CollectionConfig = {
               hasMany: true,
               options: [
                 { label: "Software and Web", value: "Software and Web" },
+                { label: "Business and Entrepreneurship", value: "Business and Entrepreneurship" },
+                { label: "Digital Transformation", value: "Digital Transformation" },
                 { label: "Marketing and Branding", value: "Marketing and Branding" },
-                { label: "Digital Strategy", value: "Digital Strategy" },
-                { label: "Business Operations", value: "Business Operations" },
+                { label: "Social Impact", value: "Social Impact" },
               ],
             },
             {

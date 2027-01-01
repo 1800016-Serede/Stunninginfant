@@ -2,9 +2,9 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { submitEnquiry, type EnquiryState } from "@/app/(frontend)/contact/actions";
-import { contactLinks } from "@/content/site";
+import { contactLinks as contactLinksFallback } from "@/content/site";
 
-const services = [
+const DEFAULT_SERVICES = [
   "Website design and development",
   "Software or platform build",
   "Digital strategy",
@@ -17,7 +17,13 @@ const initialEnquiryState: EnquiryState = { status: "idle", message: "", errors:
 const field =
   "mt-2 w-full rounded-xl border border-hairline bg-surface px-4 py-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-dim/60 focus:border-violet/60";
 
-export default function ContactForm() {
+export default function ContactForm({
+  services = DEFAULT_SERVICES,
+  contactLinks = contactLinksFallback,
+}: {
+  services?: string[];
+  contactLinks?: { email: string | null; whatsapp: string | null; linkedin: string | null };
+} = {}) {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialEnquiryState);
   const formRef = useRef<HTMLFormElement>(null);
   const error = (key: string) => state.errors[key];

@@ -231,7 +231,15 @@ export interface Project {
    * One or two sentences under the title.
    */
   focus: string;
-  filters?: ('Software and Web' | 'Marketing and Branding' | 'Digital Strategy' | 'Business Operations')[] | null;
+  filters?:
+    | (
+        | 'Software and Web'
+        | 'Business and Entrepreneurship'
+        | 'Digital Transformation'
+        | 'Marketing and Branding'
+        | 'Social Impact'
+      )[]
+    | null;
   projectStatus: 'live' | 'in development' | 'concept' | 'to confirm';
   featured?: boolean | null;
   /**
@@ -620,6 +628,15 @@ export interface SiteSetting {
   phone?: string | null;
   whatsapp?: string | null;
   linkedin?: string | null;
+  /**
+   * The choices offered in the contact form's service field, in order.
+   */
+  contactServices?:
+    | {
+        option: string;
+        id?: string | null;
+      }[]
+    | null;
   socials?:
     | {
         label: string;
@@ -640,26 +657,28 @@ export interface SiteSetting {
  */
 export interface HomePage {
   id: number;
-  /**
-   * Up to three lines. The last one takes the accent colour.
-   */
-  heroHeading?:
-    | {
-        line: string;
-        id?: string | null;
-      }[]
-    | null;
-  heroSupport?: string | null;
-  heroPrimary?: {
-    label?: string | null;
-    href?: string | null;
+  hero?: {
+    /**
+     * One line per row. The last line is set in the accent colour.
+     */
+    heading?:
+      | {
+          line: string;
+          id?: string | null;
+        }[]
+      | null;
+    support?: string | null;
+    primary?: {
+      label?: string | null;
+      href?: string | null;
+    };
+    secondary?: {
+      label?: string | null;
+      href?: string | null;
+    };
   };
-  heroSecondary?: {
-    label?: string | null;
-    href?: string | null;
-  };
   /**
-   * Drag to reorder. Switch off to hide.
+   * Drag to reorder. Uncheck to hide a section from the page. Empty sections stay hidden on their own.
    */
   sections?:
     | {
@@ -668,117 +687,157 @@ export interface HomePage {
         id?: string | null;
       }[]
     | null;
-  transformationLabel?: string | null;
-  transformationTitle?: string | null;
-  transformationLede?: string | null;
-  /**
-   * Printed on each comparison, for example Concept demonstration.
-   */
-  conceptLabel?: string | null;
-  comparisons?:
-    | {
-        title: string;
-        summary?: string | null;
-        before?: {
-          label?: string | null;
-          image?: (number | null) | Media;
-          note?: string | null;
-        };
-        after?: {
-          label?: string | null;
-          image?: (number | null) | Media;
-          note?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  aboutLabel?: string | null;
-  aboutTitle?: string | null;
-  aboutLede?: string | null;
-  aboutBio?: string | null;
-  portrait?: (number | null) | Media;
-  /**
-   * PDF or document. Linked as a download when present.
-   */
-  cv?: (number | null) | Media;
-  servicesLabel?: string | null;
-  servicesTitle?: string | null;
-  servicesLede?: string | null;
-  divisions?:
-    | {
-        name: string;
-        blurb?: string | null;
-        items?:
-          | {
-              title: string;
-              detail?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  workLabel?: string | null;
-  workTitle?: string | null;
-  workLede?: string | null;
-  experienceLabel?: string | null;
-  experienceTitle?: string | null;
-  experienceLede?: string | null;
-  milestones?:
-    | {
-        period: string;
-        title: string;
-        organisation?: string | null;
-        detail?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  labLabel?: string | null;
-  labTitle?: string | null;
-  labLede?: string | null;
-  labItems?:
-    | {
-        title: string;
-        stage: 'idea' | 'prototype' | 'live';
-        detail?: string | null;
-        link?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  credibilityLabel?: string | null;
-  credibilityTitle?: string | null;
-  credibilityLede?: string | null;
-  /**
-   * Only ones marked approved are published.
-   */
-  testimonials?:
-    | {
-        quote: string;
-        attribution?: string | null;
-        role?: string | null;
-        approved?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  partners?:
-    | {
-        name: string;
-        logo?: (number | null) | Media;
-        url?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  certifications?:
-    | {
-        name: string;
-        issuer?: string | null;
-        year?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  contactLabel?: string | null;
-  contactTitle?: string | null;
-  contactLede?: string | null;
+  transformation?: {
+    /**
+     * Small label above the heading. Default: Transformation.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+    /**
+     * Printed on each comparison, for example Concept demonstration.
+     */
+    conceptLabel?: string | null;
+    comparisons?:
+      | {
+          title: string;
+          summary?: string | null;
+          before?: {
+            label?: string | null;
+            image?: (number | null) | Media;
+            note?: string | null;
+          };
+          after?: {
+            label?: string | null;
+            image?: (number | null) | Media;
+            note?: string | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  about?: {
+    /**
+     * Small label above the heading. Default: About.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+    bio?: string | null;
+    portrait?: (number | null) | Media;
+    cv?: (number | null) | Media;
+  };
+  services?: {
+    /**
+     * Small label above the heading. Default: Services.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+    divisions?:
+      | {
+          title: string;
+          blurb?: string | null;
+          items?:
+            | {
+                title: string;
+                detail?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  work?: {
+    /**
+     * Small label above the heading. Default: Portfolio.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+  };
+  experience?: {
+    /**
+     * Small label above the heading. Default: Experience.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+    milestones?:
+      | {
+          /**
+           * For example 2021 to 2023, or 2024.
+           */
+          period?: string | null;
+          title: string;
+          organisation?: string | null;
+          detail?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  lab?: {
+    /**
+     * Small label above the heading. Default: Innovation Lab.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+    items?:
+      | {
+          title: string;
+          stage: 'idea' | 'prototype' | 'live';
+          detail?: string | null;
+          link?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  credibility?: {
+    /**
+     * Small label above the heading. Default: Credibility.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+    testimonials?:
+      | {
+          quote: string;
+          name?: string | null;
+          role?: string | null;
+          /**
+           * Only approved testimonials are published.
+           */
+          approved?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    partners?:
+      | {
+          name: string;
+          logo?: (number | null) | Media;
+          url?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    certifications?:
+      | {
+          name: string;
+          issuer?: string | null;
+          year?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  contact?: {
+    /**
+     * Small label above the heading. Default: Contact.
+     */
+    label?: string | null;
+    title?: string | null;
+    lede?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -806,6 +865,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   whatsapp?: T;
   linkedin?: T;
+  contactServices?:
+    | T
+    | {
+        option?: T;
+        id?: T;
+      };
   socials?:
     | T
     | {
@@ -826,24 +891,28 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
-  heroHeading?:
+  hero?:
     | T
     | {
-        line?: T;
-        id?: T;
-      };
-  heroSupport?: T;
-  heroPrimary?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-      };
-  heroSecondary?:
-    | T
-    | {
-        label?: T;
-        href?: T;
+        heading?:
+          | T
+          | {
+              line?: T;
+              id?: T;
+            };
+        support?: T;
+        primary?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        secondary?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
       };
   sections?:
     | T
@@ -852,112 +921,144 @@ export interface HomePageSelect<T extends boolean = true> {
         enabled?: T;
         id?: T;
       };
-  transformationLabel?: T;
-  transformationTitle?: T;
-  transformationLede?: T;
-  conceptLabel?: T;
-  comparisons?:
+  transformation?:
     | T
     | {
+        label?: T;
         title?: T;
-        summary?: T;
-        before?:
+        lede?: T;
+        conceptLabel?: T;
+        comparisons?:
           | T
           | {
-              label?: T;
-              image?: T;
-              note?: T;
+              title?: T;
+              summary?: T;
+              before?:
+                | T
+                | {
+                    label?: T;
+                    image?: T;
+                    note?: T;
+                  };
+              after?:
+                | T
+                | {
+                    label?: T;
+                    image?: T;
+                    note?: T;
+                  };
+              id?: T;
             };
-        after?:
-          | T
-          | {
-              label?: T;
-              image?: T;
-              note?: T;
-            };
-        id?: T;
       };
-  aboutLabel?: T;
-  aboutTitle?: T;
-  aboutLede?: T;
-  aboutBio?: T;
-  portrait?: T;
-  cv?: T;
-  servicesLabel?: T;
-  servicesTitle?: T;
-  servicesLede?: T;
-  divisions?:
+  about?:
     | T
     | {
-        name?: T;
-        blurb?: T;
+        label?: T;
+        title?: T;
+        lede?: T;
+        bio?: T;
+        portrait?: T;
+        cv?: T;
+      };
+  services?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        lede?: T;
+        divisions?:
+          | T
+          | {
+              title?: T;
+              blurb?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    detail?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  work?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        lede?: T;
+      };
+  experience?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        lede?: T;
+        milestones?:
+          | T
+          | {
+              period?: T;
+              title?: T;
+              organisation?: T;
+              detail?: T;
+              id?: T;
+            };
+      };
+  lab?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        lede?: T;
         items?:
           | T
           | {
               title?: T;
+              stage?: T;
               detail?: T;
+              link?: T;
               id?: T;
             };
-        id?: T;
       };
-  workLabel?: T;
-  workTitle?: T;
-  workLede?: T;
-  experienceLabel?: T;
-  experienceTitle?: T;
-  experienceLede?: T;
-  milestones?:
+  credibility?:
     | T
     | {
-        period?: T;
+        label?: T;
         title?: T;
-        organisation?: T;
-        detail?: T;
-        id?: T;
+        lede?: T;
+        testimonials?:
+          | T
+          | {
+              quote?: T;
+              name?: T;
+              role?: T;
+              approved?: T;
+              id?: T;
+            };
+        partners?:
+          | T
+          | {
+              name?: T;
+              logo?: T;
+              url?: T;
+              id?: T;
+            };
+        certifications?:
+          | T
+          | {
+              name?: T;
+              issuer?: T;
+              year?: T;
+              id?: T;
+            };
       };
-  labLabel?: T;
-  labTitle?: T;
-  labLede?: T;
-  labItems?:
+  contact?:
     | T
     | {
+        label?: T;
         title?: T;
-        stage?: T;
-        detail?: T;
-        link?: T;
-        id?: T;
+        lede?: T;
       };
-  credibilityLabel?: T;
-  credibilityTitle?: T;
-  credibilityLede?: T;
-  testimonials?:
-    | T
-    | {
-        quote?: T;
-        attribution?: T;
-        role?: T;
-        approved?: T;
-        id?: T;
-      };
-  partners?:
-    | T
-    | {
-        name?: T;
-        logo?: T;
-        url?: T;
-        id?: T;
-      };
-  certifications?:
-    | T
-    | {
-        name?: T;
-        issuer?: T;
-        year?: T;
-        id?: T;
-      };
-  contactLabel?: T;
-  contactTitle?: T;
-  contactLede?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -2918,6 +2918,88 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.site_settings_contact_services": {
+      "name": "site_settings_contact_services",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "option": {
+          "name": "option",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "site_settings_contact_services_order_idx": {
+          "name": "site_settings_contact_services_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_contact_services_parent_id_idx": {
+          "name": "site_settings_contact_services_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "site_settings_contact_services_parent_id_fk": {
+          "name": "site_settings_contact_services_parent_id_fk",
+          "tableFrom": "site_settings_contact_services",
+          "tableTo": "site_settings",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.site_settings_socials": {
       "name": "site_settings_socials",
       "schema": "",
@@ -3364,8 +3446,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_comparisons": {
-      "name": "home_page_comparisons",
+    "public.home_page_transformation_comparisons": {
+      "name": "home_page_transformation_comparisons",
       "schema": "",
       "columns": {
         "_order": {
@@ -3436,8 +3518,8 @@
         }
       },
       "indexes": {
-        "home_page_comparisons_order_idx": {
-          "name": "home_page_comparisons_order_idx",
+        "home_page_transformation_comparisons_order_idx": {
+          "name": "home_page_transformation_comparisons_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -3451,8 +3533,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_comparisons_parent_id_idx": {
-          "name": "home_page_comparisons_parent_id_idx",
+        "home_page_transformation_comparisons_parent_id_idx": {
+          "name": "home_page_transformation_comparisons_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -3466,8 +3548,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_comparisons_before_before_image_idx": {
-          "name": "home_page_comparisons_before_before_image_idx",
+        "home_page_transformation_comparisons_before_before_image_idx": {
+          "name": "home_page_transformation_comparisons_before_before_image_idx",
           "columns": [
             {
               "expression": "before_image_id",
@@ -3481,8 +3563,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_comparisons_after_after_image_idx": {
-          "name": "home_page_comparisons_after_after_image_idx",
+        "home_page_transformation_comparisons_after_after_image_idx": {
+          "name": "home_page_transformation_comparisons_after_after_image_idx",
           "columns": [
             {
               "expression": "after_image_id",
@@ -3498,22 +3580,9 @@
         }
       },
       "foreignKeys": {
-        "home_page_comparisons_before_image_id_media_id_fk": {
-          "name": "home_page_comparisons_before_image_id_media_id_fk",
-          "tableFrom": "home_page_comparisons",
-          "tableTo": "media",
-          "columnsFrom": [
-            "before_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "home_page_comparisons_after_image_id_media_id_fk": {
-          "name": "home_page_comparisons_after_image_id_media_id_fk",
-          "tableFrom": "home_page_comparisons",
+        "home_page_transformation_comparisons_after_image_id_media_id_fk": {
+          "name": "home_page_transformation_comparisons_after_image_id_media_id_fk",
+          "tableFrom": "home_page_transformation_comparisons",
           "tableTo": "media",
           "columnsFrom": [
             "after_image_id"
@@ -3524,9 +3593,9 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "home_page_comparisons_parent_id_fk": {
-          "name": "home_page_comparisons_parent_id_fk",
-          "tableFrom": "home_page_comparisons",
+        "home_page_transformation_comparisons_parent_id_fk": {
+          "name": "home_page_transformation_comparisons_parent_id_fk",
+          "tableFrom": "home_page_transformation_comparisons",
           "tableTo": "home_page",
           "columnsFrom": [
             "_parent_id"
@@ -3536,6 +3605,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "home_page_transformation_comparisons_before_image_i_a8fd5214_fk": {
+          "name": "home_page_transformation_comparisons_before_image_i_a8fd5214_fk",
+          "tableFrom": "home_page_transformation_comparisons",
+          "tableTo": "media",
+          "columnsFrom": [
+            "before_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3544,8 +3626,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_divisions_items": {
-      "name": "home_page_divisions_items",
+    "public.home_page_services_divisions_items": {
+      "name": "home_page_services_divisions_items",
       "schema": "",
       "columns": {
         "_order": {
@@ -3580,8 +3662,8 @@
         }
       },
       "indexes": {
-        "home_page_divisions_items_order_idx": {
-          "name": "home_page_divisions_items_order_idx",
+        "home_page_services_divisions_items_order_idx": {
+          "name": "home_page_services_divisions_items_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -3595,8 +3677,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_divisions_items_parent_id_idx": {
-          "name": "home_page_divisions_items_parent_id_idx",
+        "home_page_services_divisions_items_parent_id_idx": {
+          "name": "home_page_services_divisions_items_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -3612,10 +3694,10 @@
         }
       },
       "foreignKeys": {
-        "home_page_divisions_items_parent_id_fk": {
-          "name": "home_page_divisions_items_parent_id_fk",
-          "tableFrom": "home_page_divisions_items",
-          "tableTo": "home_page_divisions",
+        "home_page_services_divisions_items_parent_id_fk": {
+          "name": "home_page_services_divisions_items_parent_id_fk",
+          "tableFrom": "home_page_services_divisions_items",
+          "tableTo": "home_page_services_divisions",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -3632,8 +3714,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_divisions": {
-      "name": "home_page_divisions",
+    "public.home_page_services_divisions": {
+      "name": "home_page_services_divisions",
       "schema": "",
       "columns": {
         "_order": {
@@ -3654,8 +3736,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "name": {
-          "name": "name",
+        "title": {
+          "name": "title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
@@ -3668,8 +3750,8 @@
         }
       },
       "indexes": {
-        "home_page_divisions_order_idx": {
-          "name": "home_page_divisions_order_idx",
+        "home_page_services_divisions_order_idx": {
+          "name": "home_page_services_divisions_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -3683,8 +3765,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_divisions_parent_id_idx": {
-          "name": "home_page_divisions_parent_id_idx",
+        "home_page_services_divisions_parent_id_idx": {
+          "name": "home_page_services_divisions_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -3700,9 +3782,9 @@
         }
       },
       "foreignKeys": {
-        "home_page_divisions_parent_id_fk": {
-          "name": "home_page_divisions_parent_id_fk",
-          "tableFrom": "home_page_divisions",
+        "home_page_services_divisions_parent_id_fk": {
+          "name": "home_page_services_divisions_parent_id_fk",
+          "tableFrom": "home_page_services_divisions",
           "tableTo": "home_page",
           "columnsFrom": [
             "_parent_id"
@@ -3720,8 +3802,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_milestones": {
-      "name": "home_page_milestones",
+    "public.home_page_experience_milestones": {
+      "name": "home_page_experience_milestones",
       "schema": "",
       "columns": {
         "_order": {
@@ -3746,7 +3828,7 @@
           "name": "period",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "title": {
           "name": "title",
@@ -3768,8 +3850,8 @@
         }
       },
       "indexes": {
-        "home_page_milestones_order_idx": {
-          "name": "home_page_milestones_order_idx",
+        "home_page_experience_milestones_order_idx": {
+          "name": "home_page_experience_milestones_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -3783,8 +3865,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_milestones_parent_id_idx": {
-          "name": "home_page_milestones_parent_id_idx",
+        "home_page_experience_milestones_parent_id_idx": {
+          "name": "home_page_experience_milestones_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -3800,9 +3882,9 @@
         }
       },
       "foreignKeys": {
-        "home_page_milestones_parent_id_fk": {
-          "name": "home_page_milestones_parent_id_fk",
-          "tableFrom": "home_page_milestones",
+        "home_page_experience_milestones_parent_id_fk": {
+          "name": "home_page_experience_milestones_parent_id_fk",
+          "tableFrom": "home_page_experience_milestones",
           "tableTo": "home_page",
           "columnsFrom": [
             "_parent_id"
@@ -3922,8 +4004,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_testimonials": {
-      "name": "home_page_testimonials",
+    "public.home_page_credibility_testimonials": {
+      "name": "home_page_credibility_testimonials",
       "schema": "",
       "columns": {
         "_order": {
@@ -3950,8 +4032,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "attribution": {
-          "name": "attribution",
+        "name": {
+          "name": "name",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -3971,8 +4053,8 @@
         }
       },
       "indexes": {
-        "home_page_testimonials_order_idx": {
-          "name": "home_page_testimonials_order_idx",
+        "home_page_credibility_testimonials_order_idx": {
+          "name": "home_page_credibility_testimonials_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -3986,8 +4068,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_testimonials_parent_id_idx": {
-          "name": "home_page_testimonials_parent_id_idx",
+        "home_page_credibility_testimonials_parent_id_idx": {
+          "name": "home_page_credibility_testimonials_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -4003,9 +4085,9 @@
         }
       },
       "foreignKeys": {
-        "home_page_testimonials_parent_id_fk": {
-          "name": "home_page_testimonials_parent_id_fk",
-          "tableFrom": "home_page_testimonials",
+        "home_page_credibility_testimonials_parent_id_fk": {
+          "name": "home_page_credibility_testimonials_parent_id_fk",
+          "tableFrom": "home_page_credibility_testimonials",
           "tableTo": "home_page",
           "columnsFrom": [
             "_parent_id"
@@ -4023,8 +4105,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_partners": {
-      "name": "home_page_partners",
+    "public.home_page_credibility_partners": {
+      "name": "home_page_credibility_partners",
       "schema": "",
       "columns": {
         "_order": {
@@ -4065,8 +4147,8 @@
         }
       },
       "indexes": {
-        "home_page_partners_order_idx": {
-          "name": "home_page_partners_order_idx",
+        "home_page_credibility_partners_order_idx": {
+          "name": "home_page_credibility_partners_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -4080,8 +4162,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_partners_parent_id_idx": {
-          "name": "home_page_partners_parent_id_idx",
+        "home_page_credibility_partners_parent_id_idx": {
+          "name": "home_page_credibility_partners_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -4095,8 +4177,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_partners_logo_idx": {
-          "name": "home_page_partners_logo_idx",
+        "home_page_credibility_partners_logo_idx": {
+          "name": "home_page_credibility_partners_logo_idx",
           "columns": [
             {
               "expression": "logo_id",
@@ -4112,9 +4194,9 @@
         }
       },
       "foreignKeys": {
-        "home_page_partners_logo_id_media_id_fk": {
-          "name": "home_page_partners_logo_id_media_id_fk",
-          "tableFrom": "home_page_partners",
+        "home_page_credibility_partners_logo_id_media_id_fk": {
+          "name": "home_page_credibility_partners_logo_id_media_id_fk",
+          "tableFrom": "home_page_credibility_partners",
           "tableTo": "media",
           "columnsFrom": [
             "logo_id"
@@ -4125,9 +4207,9 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "home_page_partners_parent_id_fk": {
-          "name": "home_page_partners_parent_id_fk",
-          "tableFrom": "home_page_partners",
+        "home_page_credibility_partners_parent_id_fk": {
+          "name": "home_page_credibility_partners_parent_id_fk",
+          "tableFrom": "home_page_credibility_partners",
           "tableTo": "home_page",
           "columnsFrom": [
             "_parent_id"
@@ -4145,8 +4227,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_page_certifications": {
-      "name": "home_page_certifications",
+    "public.home_page_credibility_certifications": {
+      "name": "home_page_credibility_certifications",
       "schema": "",
       "columns": {
         "_order": {
@@ -4187,8 +4269,8 @@
         }
       },
       "indexes": {
-        "home_page_certifications_order_idx": {
-          "name": "home_page_certifications_order_idx",
+        "home_page_credibility_certifications_order_idx": {
+          "name": "home_page_credibility_certifications_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -4202,8 +4284,8 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_certifications_parent_id_idx": {
-          "name": "home_page_certifications_parent_id_idx",
+        "home_page_credibility_certifications_parent_id_idx": {
+          "name": "home_page_credibility_certifications_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -4219,9 +4301,9 @@
         }
       },
       "foreignKeys": {
-        "home_page_certifications_parent_id_fk": {
-          "name": "home_page_certifications_parent_id_fk",
-          "tableFrom": "home_page_certifications",
+        "home_page_credibility_certifications_parent_id_fk": {
+          "name": "home_page_credibility_certifications_parent_id_fk",
+          "tableFrom": "home_page_credibility_certifications",
           "tableTo": "home_page",
           "columnsFrom": [
             "_parent_id"
@@ -4297,8 +4379,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "concept_label": {
-          "name": "concept_label",
+        "transformation_concept_label": {
+          "name": "transformation_concept_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -4327,14 +4409,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "portrait_id": {
-          "name": "portrait_id",
+        "about_portrait_id": {
+          "name": "about_portrait_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "cv_id": {
-          "name": "cv_id",
+        "about_cv_id": {
+          "name": "about_cv_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -4461,11 +4543,11 @@
         }
       },
       "indexes": {
-        "home_page_portrait_idx": {
-          "name": "home_page_portrait_idx",
+        "home_page_about_about_portrait_idx": {
+          "name": "home_page_about_about_portrait_idx",
           "columns": [
             {
-              "expression": "portrait_id",
+              "expression": "about_portrait_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4476,11 +4558,11 @@
           "method": "btree",
           "with": {}
         },
-        "home_page_cv_idx": {
-          "name": "home_page_cv_idx",
+        "home_page_about_about_cv_idx": {
+          "name": "home_page_about_about_cv_idx",
           "columns": [
             {
-              "expression": "cv_id",
+              "expression": "about_cv_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4493,12 +4575,12 @@
         }
       },
       "foreignKeys": {
-        "home_page_portrait_id_media_id_fk": {
-          "name": "home_page_portrait_id_media_id_fk",
+        "home_page_about_portrait_id_media_id_fk": {
+          "name": "home_page_about_portrait_id_media_id_fk",
           "tableFrom": "home_page",
           "tableTo": "media",
           "columnsFrom": [
-            "portrait_id"
+            "about_portrait_id"
           ],
           "columnsTo": [
             "id"
@@ -4506,12 +4588,12 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "home_page_cv_id_media_id_fk": {
-          "name": "home_page_cv_id_media_id_fk",
+        "home_page_about_cv_id_media_id_fk": {
+          "name": "home_page_about_cv_id_media_id_fk",
           "tableFrom": "home_page",
           "tableTo": "media",
           "columnsFrom": [
-            "cv_id"
+            "about_cv_id"
           ],
           "columnsTo": [
             "id"
@@ -4541,9 +4623,10 @@
       "schema": "public",
       "values": [
         "Software and Web",
+        "Business and Entrepreneurship",
+        "Digital Transformation",
         "Marketing and Branding",
-        "Digital Strategy",
-        "Business Operations"
+        "Social Impact"
       ]
     },
     "public.enum_projects_project_status": {
@@ -4578,9 +4661,10 @@
       "schema": "public",
       "values": [
         "Software and Web",
+        "Business and Entrepreneurship",
+        "Digital Transformation",
         "Marketing and Branding",
-        "Digital Strategy",
-        "Business Operations"
+        "Social Impact"
       ]
     },
     "public.enum__projects_v_version_project_status": {
@@ -4662,6 +4746,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0f89841a-20a2-44dc-aa9c-f4d44f4332dc",
+  "id": "19ff8a22-b973-498d-b016-bf2f448f95d8",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

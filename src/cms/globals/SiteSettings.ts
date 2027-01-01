@@ -62,6 +62,13 @@ export const SiteSettings: GlobalConfig = {
             { name: "whatsapp", type: "text", maxLength: 40 },
             { name: "linkedin", type: "text", maxLength: 200 },
             {
+              name: "contactServices",
+              type: "array",
+              label: "Enquiry options",
+              admin: { description: "The choices offered in the contact form's service field, in order." },
+              fields: [{ name: "option", type: "text", required: true, maxLength: 80 }],
+            },
+            {
               name: "socials",
               type: "array",
               fields: [
