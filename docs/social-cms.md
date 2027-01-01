@@ -40,3 +40,10 @@ The code in `src/lib/social/` is the transport layer. It is inert until credenti
 ## Order I would build it
 
 Transport is done. Next is the content store with roles, then the composer and previews, then the worker against Facebook and LinkedIn (least friction), then Instagram and Threads once Meta review clears, then X, then audio muxing.
+
+## The desk as built
+
+- **Locked by one password.** `ADMIN_PASSWORD` guards `/admin/social`, the login page at `/admin/social/login` and the connect routes under `/api/social/meta/*` and `/api/social/threads/*`. A correct password sets an httpOnly, SameSite=Lax cookie (`si_admin`, 12 hours) whose value is an expiry signed with HMAC-SHA256 keyed by the password itself, so changing the password ends every session. With no `ADMIN_PASSWORD` set the desk stays shut and says so. `/api/social/run` keeps its own `CRON_SECRET`; `/api/social/media/*` is public because the networks fetch from it without a cookie.
+- **Composer.** Caption, networks, optional per-network captions (each checked against its own limit), a Nairobi-time schedule field, and media either by upload or by URL. The shared caption only has to fit the networks that did not write their own.
+- **Media uploads.** Stored in `social_media` (bytea) and served from `/api/social/media/<uuid>/<name>.<ext>` with an immutable cache header. Images up to 8 MB (JPEG, PNG, WebP, GIF), MP4 up to 25 MB. The extension is kept because some networks look at it. Uploads need `DATABASE_URL`; set `NEXT_PUBLIC_SITE_URL` so the URL the networks fetch is the public origin.
+- **Queue.** Each row shows its state (Scheduled, Retrying, Partly sent, Sent, Failed), the time in EAT, the networks and any per-network errors. A row that has not sent anything can be edited (same rules as a new post, which also clears previous failures) or cancelled. The edit and cancel statements re-check the lease and the sent status in SQL, so a race with the worker loses rather than half-applying.
