@@ -56,3 +56,14 @@ Transport is done. Next is the content store with roles, then the composer and p
 - **Audience numbers** come from `social_insights`: one row per network per day written by `GET /api/social/insights/run` (daily 02:00 UTC, `CRON_SECRET`) or the Collect now button. Each network's read API needs more than the publishing scope (page insights, `instagram_manage_insights`, `threads_manage_insights`, `r_organization_admin`, a paid X tier). A refusal is shown with the network's own message and the row keeps its nulls; nothing is filled in with a guess.
 - **Insights panel** is derived from real state only: token expiry, failed deliveries, an empty queue, no connected accounts, the busiest weekday in your own history, and a note when audience snapshots have not been collected yet.
 - **Search** on the queue matches captions, per-network overrides, network names, states and the networks' error text. **Export** (`/api/social/export?days=`) is a CSV behind the desk cookie.
+
+## Analytics pages
+
+A second rail group, **Analytics**, holds four pages, each honest about its source:
+
+- **Audience** (`/admin/social/audience`): followers, net growth, reach and a followers-over-time line per network, all from `social_insights`. A missing number stays a dash; a network that reports no reach is named, not estimated.
+- **Engagement** (`/admin/social/engagement`): engagements, engagement rate (engagements ÷ reach), the most engaged network and a per-day line per network. Per-post engagement is not pulled yet and the page says so.
+- **Best Times** (`/admin/social/best-times`): a weekday × hour heatmap (Nairobi time) of when sent posts actually went out, plus busiest day and hour. It is publishing rhythm, not audience activity; the page states that.
+- **Hashtags** (`/admin/social/hashtags`): tags parsed from sent captions and per-network overrides (case-insensitive), with counts, networks and last use. Performance per tag needs per-hashtag metrics the networks no longer expose.
+
+All four respect the top bar's 7/30/90 day range and share the desk's empty states: no database, table missing, or no snapshots collected yet.

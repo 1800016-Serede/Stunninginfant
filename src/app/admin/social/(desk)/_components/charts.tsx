@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { DayPoint } from "@/lib/social/analytics";
 import type { Network } from "@/lib/social/types";
 
@@ -21,6 +22,12 @@ export function fmt(value: number): string {
   if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (Math.abs(value) >= 10_000) return `${Math.round(value / 1000)}K`;
   return new Intl.NumberFormat("en-KE").format(value);
+}
+
+/** Exact with thousands separators; compact only past a million. */
+export function fmtExact(value: number): string {
+  if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  return new Intl.NumberFormat("en-KE").format(Math.round(value));
 }
 
 const shortDay = (day: string) => {
@@ -182,4 +189,167 @@ export function eatDateTime(iso: string): string {
     minute: "2-digit",
     hour12: false,
   }).format(new Date(iso)).replace(",", "") + " EAT";
+}
+
+/** Several lines on one set of axes (followers or engagements per network over time). */
+export function MultiLine({
+  days,
+  lines,
+  format = fmt,
+  label,
+  empty,
+}: {
+  days: string[];
+  lines: Array<{ network: Network; values: Array<number | null> }>;
+  format?: (n: number) => string;
+  label: string;
+  empty: string;
+}) {
+  const w = 760;
+  const h = 220;
+  const left = 46;
+  const right = 12;
+  const top = 16;
+  const bottom = 28;
+  const innerW = w - left - right;
+  const innerH = h - top - bottom;
+  const all = lines.flatMap((l) => l.values.filter((v): v is number => v !== null));
+
+  if (!days.length || !all.length) {
+    return (
+      <p className="mt-5 rounded-xl border border-dashed border-hairline px-4 py-8 text-center text-[13px] text-ink-dim">
+        {empty}
+      </p>
+    );
+  }
+
+  const rawMin = Math.min(...all);
+  const rawMax = Math.max(...all);
+  const span = rawMax - rawMin || Math.max(1, rawMax);
+  const min = rawMin - span * 0.1;
+  const max = rawMax + span * 0.1;
+  const step = days.length > 1 ? innerW / (days.length - 1) : 0;
+  const x = (i: number) => left + (days.length > 1 ? i * step : innerW / 2);
+  const y = (v: number) => top + innerH - ((v - min) / (max - min)) * innerH;
+  const ticks = [min + span * 0.1, (min + max) / 2, max - span * 0.1];
+  const labelEvery = Math.max(1, Math.ceil(days.length / 6));
+
+  const path = (values: Array<number | null>) => {
+    let d = "";
+    let pen = false;
+    values.forEach((v, i) => {
+      if (v === null) {
+        pen = false;
+        return;
+      }
+      d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)} `;
+      pen = true;
+    });
+    return d.trim();
+  };
+
+  return (
+    <div className="mt-4">
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-[220px] w-full" role="img" aria-label={label}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={left} x2={w - right} y1={y(t)} y2={y(t)} stroke="rgba(242,240,234,0.08)" strokeWidth="1" />
+            <text x={left - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="#9c9a95">
+              {format(Math.round(t))}
+            </text>
+          </g>
+        ))}
+        {lines.map((line) => (
+          <path
+            key={line.network}
+            d={path(line.values)}
+            fill="none"
+            stroke={NETWORK_COLOR[line.network]}
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        ))}
+        {lines.map((line) => {
+          const lastIndex = line.values.reduce<number>((found, v, i) => (v !== null ? i : found), -1);
+          if (lastIndex < 0) return null;
+          const value = line.values[lastIndex] as number;
+          return (
+            <circle
+              key={`dot-${line.network}`}
+              cx={x(lastIndex)}
+              cy={y(value)}
+              r="3.2"
+              fill="#0b0b0f"
+              stroke={NETWORK_COLOR[line.network]}
+              strokeWidth="2"
+            />
+          );
+        })}
+        {days.map((day, i) =>
+          i % labelEvery === 0 || i === days.length - 1 ? (
+            <text key={`l-${day}`} x={x(i)} y={h - 8} textAnchor="middle" fontSize="10" fill="#9c9a95">
+              {shortDay(day)}
+            </text>
+          ) : null,
+        )}
+      </svg>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[12px]">
+        {lines.map((line) => {
+          const lastIndex = line.values.reduce<number>((found, v, i) => (v !== null ? i : found), -1);
+          const value = lastIndex >= 0 ? (line.values[lastIndex] as number) : null;
+          return (
+            <li key={line.network} className="flex items-center gap-2 text-ink-dim">
+              <span className="h-2 w-2 rounded-full" style={{ background: NETWORK_COLOR[line.network] }} />
+              {NETWORK_SHORT[line.network]}
+              <span className="text-ink">{value === null ? "—" : format(value)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Weekday x hour grid of how often something went out, shaded by count. */
+export function Heatmap({ grid, weekdays }: { grid: number[][]; weekdays: string[] }) {
+  const max = Math.max(1, ...grid.flat());
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+
+  return (
+    <div className="mt-5 overflow-x-auto">
+      <div className="min-w-[560px]">
+        <div className="grid grid-cols-[34px_repeat(24,minmax(0,1fr))] gap-[3px]">
+          <span aria-hidden="true" />
+          {hours.map((hour) => (
+            <span key={hour} className="text-center text-[9px] leading-4 text-ink-dim">
+              {hour % 6 === 0 ? String(hour).padStart(2, "0") : ""}
+            </span>
+          ))}
+          {grid.map((row, weekday) => (
+            <Fragment key={weekdays[weekday]}>
+              <span className="pr-1 text-right text-[10px] leading-[22px] text-ink-dim">{weekdays[weekday]}</span>
+              {row.map((count, hour) => (
+                <span
+                  key={hour}
+                  title={`${weekdays[weekday]} ${String(hour).padStart(2, "0")}:00 · ${count} ${count === 1 ? "post" : "posts"}`}
+                  className="h-[22px] rounded-[4px]"
+                  style={{
+                    background: count ? `rgba(124,92,255,${(0.22 + 0.78 * (count / max)).toFixed(2)})` : "rgba(242,240,234,0.05)",
+                  }}
+                />
+              ))}
+            </Fragment>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center justify-end gap-2 text-[10px] text-ink-dim">
+          <span>Fewer</span>
+          {[0.22, 0.45, 0.7, 1].map((o) => (
+            <span key={o} className="h-2.5 w-4 rounded-[3px]" style={{ background: `rgba(124,92,255,${o})` }} />
+          ))}
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+  );
 }
