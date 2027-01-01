@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { linkedinConfigured } from "@/lib/social/linkedin-oauth";
 import { listChannels } from "@/lib/social/store";
 import { label, type Network } from "@/lib/social/types";
 
@@ -66,6 +67,10 @@ async function ChannelsInner({
                 </a>
               ) : network === "threads" ? (
                 <a href="/api/social/threads/start" className="btn btn-ghost !h-10 !px-4 !text-[13px]">
+                  {connected.length ? "Reconnect" : "Connect"}
+                </a>
+              ) : network === "linkedin" && linkedinConfigured() ? (
+                <a href="/api/social/linkedin/start" className="btn btn-ghost !h-10 !px-4 !text-[13px]">
                   {connected.length ? "Reconnect" : "Connect"}
                 </a>
               ) : (

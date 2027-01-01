@@ -90,3 +90,11 @@ export async function removeChannel(network: Network, accountId: string): Promis
 
 /** Same thing under the name the newer code uses. */
 export const deleteChannel = removeChannel;
+
+/** One channel per network: after a fresh connect, drop the older accounts. */
+export async function keepOnlyChannel(network: Network, accountId: string): Promise<void> {
+  await db().query(
+    "delete from social_channels where network = $1 and account_id <> $2",
+    [network, accountId],
+  );
+}
