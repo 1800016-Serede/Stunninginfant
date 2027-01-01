@@ -26,12 +26,19 @@ const GROUPS: Array<{
     ],
   },
   {
-    title: "LinkedIn and X",
-    note: "Adapters exist in src/lib/social/adapters, but there is no connect flow yet. These stay manual until one is built.",
+    title: "LinkedIn",
+    note: "Share on LinkedIn covers a personal profile. A company page and the audience numbers need the Community Management API approved on the same app.",
     items: [
-      { key: "LINKEDIN_CLIENT_ID", why: "Needed for the OAuth flow that has not been built." },
-      { key: "X_CLIENT_ID", why: "Needed for the OAuth flow that has not been built." },
+      { key: "LINKEDIN_CLIENT_ID", why: "Client id of the LinkedIn app that owns Share on LinkedIn." },
+      { key: "LINKEDIN_CLIENT_SECRET", why: "Client secret, exchanged for the 60 day token at callback time." },
+      { key: "LINKEDIN_REDIRECT_URI", why: "Defaults to <site>/api/social/linkedin/callback. Must match the app's Auth tab exactly." },
+      { key: "LINKEDIN_SCOPES", why: "Optional. Defaults to openid profile w_member_social; add w_organization_social r_organization_admin r_organization_social once approved." },
     ],
+  },
+  {
+    title: "X",
+    note: "The publishing adapter exists; there is no connect flow yet.",
+    items: [{ key: "X_CLIENT_ID", why: "Needed for the OAuth flow that has not been built." }],
   },
 ];
 

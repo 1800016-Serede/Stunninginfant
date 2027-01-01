@@ -67,3 +67,13 @@ A second rail group, **Analytics**, holds four pages, each honest about its sour
 - **Hashtags** (`/admin/social/hashtags`): tags parsed from sent captions and per-network overrides (case-insensitive), with counts, networks and last use. Performance per tag needs per-hashtag metrics the networks no longer expose.
 
 All four respect the top bar's 7/30/90 day range and share the desk's empty states: no database, table missing, or no snapshots collected yet.
+
+## Connecting LinkedIn
+
+`/api/social/linkedin/start` and `/api/social/linkedin/callback` are the connect flow, built the same way as Meta and Threads (state in an httpOnly cookie, checked at callback). It needs `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` from the LinkedIn app that owns **Share on LinkedIn**; the redirect URL registered in that app's Auth tab must match `<site>/api/social/linkedin/callback` (pin it with `LINKEDIN_REDIRECT_URI` if the origin varies).
+
+- Default scopes: `openid profile w_member_social`, which posts to the personal profile.
+- Set `LINKEDIN_SCOPES` to add `w_organization_social r_organization_admin r_organization_social` once the **Community Management API** is approved on the app. With that, the callback finds the company pages the member administers and stores the page (first organisation) instead of the personal profile; the same scopes feed the LinkedIn insights collector.
+- One LinkedIn channel is kept at a time (`keepOnlyChannel`), because the desk targets one channel per network. Reconnecting replaces it.
+- Tokens last 60 days; the Channels page shows the countdown. A refresh token is stored only if LinkedIn returns one (not used yet).
+- Text and link posts go straight to `/rest/posts`. An image is three steps: `initializeUpload`, PUT the bytes (fetched from the post's public media URL), then the post with `content.media.id`. Video is refused rather than half-published. The post urn is read from the `x-restli-id` response header.

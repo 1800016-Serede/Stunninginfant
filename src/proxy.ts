@@ -7,6 +7,7 @@ import { ADMIN_COOKIE, adminConfigured, verifySession } from "@/lib/social/auth"
  * - /admin/social/*        browser pages; sent to the door when locked
  * - /api/social/meta/*     OAuth start + callback (same browser holds the cookie)
  * - /api/social/threads/*  same
+ * - /api/social/linkedin/* same
  *
  * /api/social/export is here because it reads the queue for the desk.
  * Not here on purpose: /api/social/run and /api/social/insights/run carry
@@ -49,6 +50,7 @@ export const config = {
     "/admin/social/:path*",
     "/api/social/meta/:path*",
     "/api/social/threads/:path*",
+    "/api/social/linkedin/:path*",
     "/api/social/export",
   ],
 };
