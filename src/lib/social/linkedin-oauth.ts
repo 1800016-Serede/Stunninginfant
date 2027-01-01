@@ -2,9 +2,15 @@
  * LinkedIn's half of the handshake. Its own dialog, its own token endpoint,
  * 60 day tokens. What the token can do is decided by the products approved on
  * the app: "Share on LinkedIn" gives openid, profile and w_member_social (a
- * personal profile); a company page and the audience numbers need the
- * Community Management API and its w_organization_social, r_organization_admin
- * and r_organization_social scopes, which go in LINKEDIN_SCOPES once approved.
+ * personal profile). A company page and the audience numbers need the
+ * Community Management API, which grants a different set of permissions:
+ *   rw_organization_admin   find the pages the member administers, followers
+ *   w_organization_social   post as the page
+ *   r_organization_social   share statistics (impressions, engagement)
+ *   r_organization_followers follower counts for mentions
+ *   r_basicprofile, w_member_social  the member's own profile and posts
+ * The *_feed permissions (w_organization_social_feed and friends) only cover
+ * comments, reactions and likes on /socialActions; they cannot create a post.
  *
  * LinkedIn refuses to put Community Management API on an app that carries any
  * other product, so the page setup is a second, dedicated app. That token may
@@ -113,17 +119,35 @@ async function api<T>(url: string, token: string): Promise<T> {
 
 export type LinkedinIdentity = { sub: string; name: string };
 
+/**
+ * The member behind the token. OpenID userinfo first (Share app, openid
+ * profile); a Community Management app has no sign-in product but does have
+ * r_basicprofile, so /v2/me answers instead.
+ */
 export async function linkedinIdentity(token: string): Promise<LinkedinIdentity> {
-  const json = await api<{ sub?: string; name?: string; given_name?: string; family_name?: string }>(
-    `${API}/v2/userinfo`,
+  try {
+    const json = await api<{ sub?: string; name?: string; given_name?: string; family_name?: string }>(
+      `${API}/v2/userinfo`,
+      token,
+    );
+    if (json.sub) {
+      const name =
+        json.name?.trim() ||
+        [json.given_name, json.family_name].filter(Boolean).join(" ").trim() ||
+        "LinkedIn profile";
+      return { sub: json.sub, name };
+    }
+  } catch {
+    // fall through to r_basicprofile
+  }
+
+  const me = await api<{ id?: string; localizedFirstName?: string; localizedLastName?: string }>(
+    `${API}/v2/me`,
     token,
   );
-  if (!json.sub) throw new Error("LinkedIn returned no member id");
-  const name =
-    json.name?.trim() ||
-    [json.given_name, json.family_name].filter(Boolean).join(" ").trim() ||
-    "LinkedIn profile";
-  return { sub: json.sub, name };
+  if (!me.id) throw new Error("LinkedIn returned no member id");
+  const name = [me.localizedFirstName, me.localizedLastName].filter(Boolean).join(" ").trim() || "LinkedIn profile";
+  return { sub: me.id, name };
 }
 
 /**
